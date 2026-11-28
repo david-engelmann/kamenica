@@ -2,6 +2,11 @@
 
 All notable changes to `kamenica` are documented in this file.
 
+## [0.2.0] - 2026-11-28
+
+### Added
+- Precomputed state-shifted Boltzmann kernel (`W[s * n_actions + a]`) inside `InattentionCompiler::compile` eliminating inner-loop transcendental calls, plus GIL-free `compile_batch`.
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

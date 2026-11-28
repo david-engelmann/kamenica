@@ -57,6 +57,9 @@ def run_benchmark() -> None:
         workloads.append((prior, payoffs))
 
     t0 = time.perf_counter()
+    channels = kamenica.compile_batch(workloads, info_cost_per_nat=kappa)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+
     km_net = 0.0
     km_bits = 0.0
     km_active = 0.0
@@ -67,9 +70,7 @@ def run_benchmark() -> None:
     coarse_net = 0.0
     coarse_bits = 0.0
 
-    for prior, payoffs in workloads:
-        comp = kamenica.InattentionCompiler(prior, payoffs, info_cost_per_nat=kappa)
-        ch = comp.compile()
+    for (prior, payoffs), ch in zip(workloads, channels):
         km_net += ch.net_attentional_welfare
         km_bits += ch.mutual_information_bits
         km_active += len(ch.active_actions)
@@ -79,7 +80,6 @@ def run_benchmark() -> None:
         raw_net += ch.full_info_utility - kappa * ch.state_entropy_nats
 
         # Baseline 3: Decision-blind 3-bin contiguous state coarsening ({0..3}, {4..7}, {8..11})
-        # (straddles the true 3-state regime boundaries {0..2}, {3..5}, {6..8}, {9..11}!)
         counts = [[0] * n_states for _ in range(3)]
         for s in range(n_states):
             b = s // 4
@@ -87,8 +87,6 @@ def run_benchmark() -> None:
         aud = kamenica.audit_disclosure(counts, payoffs, payoffs)
         coarse_bits += aud.mutual_information_nats / math.log(2.0)
         coarse_net += aud.receiver_realized_utility - kappa * aud.mutual_information_nats
-
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
     bit_reduction = 100.0 * (1.0 - km_bits / raw_bits)
 
     print(

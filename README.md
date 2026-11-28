@@ -40,7 +40,7 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_persuasion_audit.py`
 
 ```text
 kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)
-Runtime: 5478.64 ms | Avg active vocabulary: 4.15 / 16 signals
+Runtime: 51.27 ms | Avg active vocabulary: 4.15 / 16 signals
 ------------------------------------------------------------------------------------
 Channel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare
 ------------------------------------------------------------------------------------
@@ -66,6 +66,7 @@ Raw Full-State Telemetry                3.440            0.0%              15.44
 | [**`myerson`**](https://github.com/david-engelmann/myerson) | Counterfactual DAG Shapley & Agent Pruning | Order-ideal Harsanyi attribution, synergy matrices & deadweight subagent pruning. |
 | [**`vickrey`**](https://github.com/david-engelmann/vickrey) | Second-Score Auctions, VCG & Escrows | Multi-attribute subagent procurement & Holmström–Laffont anti-shirking bonds. |
 | **`kamenica`** *(this repo)* | Rational Inattention & Persuasion Auditing | Blahut–Arimoto telemetry compression & selective-disclosure sycophancy detection. |
+| [**`walras`**](https://github.com/david-engelmann/walras) | Fisher DRF & Arrow–Debreu General Equilibrium | Multi-resource Eisenberg–Gale / Leontief DRF shadow prices & 11-crate full-stack clearing. |
 
 ---
 

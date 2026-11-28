@@ -201,157 +201,133 @@ impl InattentionCompiler {
                 q_a[a] = 1.0 / (n_undom as f64);
             }
         }
-        let mut cond = vec![vec![0.0_f64; n_states]; n_actions];
-        let mut converged = false;
-        let mut iterations = 0usize;
+
+        // Precompute state-shifted Boltzmann kernel W[s * n_actions + a] = exp((U(a, s) - max_u[s]) / kappa)
+        // ONCE outside the Blahut–Arimoto loop so every iteration is pure SIMD-friendly dot products!
+        let mut max_u = vec![f64::NEG_INFINITY; n_states];
+        let mut w_mat = vec![0.0_f64; n_states * n_actions];
+        for s in 0..n_states {
+            let mut mu = f64::NEG_INFINITY;
+            for a in 0..n_actions {
+                if !dominated[a] && self.payoffs[a][s] > mu {
+                    mu = self.payoffs[a][s];
+                }
+            }
+            max_u[s] = mu;
+            let row = s * n_actions;
+            for a in 0..n_actions {
+                if !dominated[a] {
+                    w_mat[row + a] = ((self.payoffs[a][s] - mu) * inv_kappa).exp();
+                }
+            }
+        }
 
         let eval_dual_obj = |q_cand: &[f64]| -> f64 {
-            let mut acc = NeumaierSum::default();
+            let mut acc = 0.0_f64;
             for s in 0..n_states {
-                let mut m_lv = f64::NEG_INFINITY;
-                for a in 0..n_actions {
-                    if q_cand[a] > 0.0 {
-                        let lv = q_cand[a].ln() + self.payoffs[a][s] * inv_kappa;
-                        if lv > m_lv {
-                            m_lv = lv;
-                        }
-                    }
-                }
+                let row = &w_mat[s * n_actions..(s + 1) * n_actions];
                 let mut z_s = 0.0_f64;
                 for a in 0..n_actions {
-                    if q_cand[a] > 0.0 {
-                        let lv = q_cand[a].ln() + self.payoffs[a][s] * inv_kappa;
-                        z_s += (lv - m_lv).exp();
-                    }
+                    z_s += q_cand[a] * row[a];
                 }
-                acc.add(self.prior[s] * (m_lv + z_s.ln()));
+                acc += self.prior[s] * (max_u[s] + self.info_cost_per_nat * z_s.max(1e-300).ln());
             }
-            self.info_cost_per_nat * acc.total()
+            acc
         };
+
+        let mut converged = false;
+        let mut iterations = 0usize;
+        let mut weighted_inv_z = vec![0.0_f64; n_states];
+        let mut next_q = vec![0.0_f64; n_actions];
+        let mut extrap_q = vec![0.0_f64; n_actions];
 
         for it in 1..=self.max_iter {
             iterations = it;
-            let mut inv_z = vec![0.0_f64; n_states];
-            let mut shift_m = vec![0.0_f64; n_states];
-            // Step 1: Log-sum-exp conditional update P(a | theta) propto q_a[a] * exp(U(a, theta) / kappa)
             for s in 0..n_states {
-                let mut max_logit = f64::NEG_INFINITY;
-                let mut logits = vec![f64::NEG_INFINITY; n_actions];
+                let row = &w_mat[s * n_actions..(s + 1) * n_actions];
+                let mut z_s = 0.0_f64;
                 for a in 0..n_actions {
-                    if q_a[a] > 0.0 {
-                        let lv = q_a[a].ln() + self.payoffs[a][s] * inv_kappa;
-                        logits[a] = lv;
-                        if lv > max_logit {
-                            max_logit = lv;
-                        }
-                    }
+                    z_s += q_a[a] * row[a];
                 }
-                let mut denom = NeumaierSum::default();
-                for a in 0..n_actions {
-                    if logits[a].is_finite() {
-                        denom.add((logits[a] - max_logit).exp());
-                    }
-                }
-                let z = denom.total();
-                shift_m[s] = max_logit;
-                inv_z[s] = if z > 0.0 { 1.0 / z } else { 0.0 };
-                for a in 0..n_actions {
-                    cond[a][s] = if logits[a].is_finite() && z > 0.0 {
-                        ((logits[a] - max_logit).exp() / z).clamp(0.0, 1.0)
-                    } else {
-                        0.0
-                    };
-                }
+                weighted_inv_z[s] = if z_s > 0.0 { self.prior[s] / z_s } else { 0.0 };
             }
 
-            // Compute exact Csiszár (1974) KKT duality gap: max_a sum_s prior[s] * exp(U(a,s)/kappa - shift_m[s]) * inv_z[s]
             let mut max_r = 1.0_f64;
+            let mut l1_diff = 0.0_f64;
             for a in 0..n_actions {
                 if dominated[a] {
+                    next_q[a] = 0.0;
                     continue;
                 }
                 let mut r_a = 0.0_f64;
                 for s in 0..n_states {
-                    r_a += self.prior[s]
-                        * (self.payoffs[a][s] * inv_kappa - shift_m[s]).exp()
-                        * inv_z[s];
+                    r_a += weighted_inv_z[s] * w_mat[s * n_actions + a];
                 }
                 if r_a > max_r {
                     max_r = r_a;
                 }
+                let nq = (q_a[a] * r_a).max(0.0);
+                l1_diff += (nq - q_a[a]).abs();
+                next_q[a] = nq;
             }
             let duality_gap = self.info_cost_per_nat * max_r.ln().max(0.0);
 
-            // Step 2: Marginal update q_next[a] = sum_s prior[s] * cond[a][s]
-            let mut next_q = vec![0.0_f64; n_actions];
-            let mut l1_diff = 0.0_f64;
-            for a in 0..n_actions {
-                let mut s_acc = NeumaierSum::default();
-                for s in 0..n_states {
-                    s_acc.add(self.prior[s] * cond[a][s]);
-                }
-                next_q[a] = s_acc.total().max(0.0);
-                l1_diff += (next_q[a] - q_a[a]).abs();
-            }
-
             if l1_diff <= self.tol || duality_gap <= self.tol {
-                q_a = next_q;
+                q_a.copy_from_slice(&next_q);
                 converged = true;
                 break;
             }
 
-            // Multi-scale monotone Matz–Duhamel geometric line search (powers 16, 4)
-            let base_obj = eval_dual_obj(&next_q);
-            let mut best_q = next_q.clone();
-            let mut best_obj = base_obj;
-            for &power in &[16.0_f64, 4.0_f64] {
-                let mut extrap_q = vec![0.0_f64; n_actions];
-                let mut extrap_sum = 0.0_f64;
-                for a in 0..n_actions {
-                    if next_q[a] > 1e-300 && q_a[a] > 1e-300 {
-                        let ln_ratio = (next_q[a].ln() - q_a[a].ln()).clamp(-8.0, 8.0);
-                        extrap_q[a] = next_q[a] * (power * ln_ratio).exp();
-                        extrap_sum += extrap_q[a];
+            // Monotone geometric extrapolation step every 2nd iteration
+            if (it & 1) == 0 {
+                let base_obj = eval_dual_obj(&next_q);
+                let best_obj = base_obj;
+                let mut accepted = false;
+                for &power in &[12.0_f64, 3.0_f64] {
+                    let mut extrap_sum = 0.0_f64;
+                    for a in 0..n_actions {
+                        if next_q[a] > 1e-300 && q_a[a] > 1e-300 {
+                            let ratio = (next_q[a] / q_a[a]).clamp(1e-2, 1e2);
+                            let val = next_q[a] * ratio.powf(power);
+                            extrap_q[a] = val;
+                            extrap_sum += val;
+                        } else {
+                            extrap_q[a] = 0.0;
+                        }
+                    }
+                    if extrap_sum > 0.0 && extrap_sum.is_finite() {
+                        let inv_es = 1.0 / extrap_sum;
+                        for val in &mut extrap_q {
+                            *val *= inv_es;
+                        }
+                        let cand_obj = eval_dual_obj(&extrap_q);
+                        if cand_obj > best_obj {
+                            q_a.copy_from_slice(&extrap_q);
+                            accepted = true;
+                            break;
+                        }
                     }
                 }
-                if extrap_sum > 0.0 && extrap_sum.is_finite() {
-                    for val in &mut extrap_q {
-                        *val /= extrap_sum;
-                    }
-                    let cand_obj = eval_dual_obj(&extrap_q);
-                    if cand_obj > best_obj {
-                        best_obj = cand_obj;
-                        best_q = extrap_q;
-                    }
+                if !accepted {
+                    q_a.copy_from_slice(&next_q);
                 }
+            } else {
+                q_a.copy_from_slice(&next_q);
             }
-            q_a = best_q;
         }
-        // Final exact conditional sync on converged q_a
+
+        let mut cond = vec![vec![0.0_f64; n_states]; n_actions];
         for s in 0..n_states {
-            let mut max_logit = f64::NEG_INFINITY;
-            let mut logits = vec![f64::NEG_INFINITY; n_actions];
+            let row = &w_mat[s * n_actions..(s + 1) * n_actions];
+            let mut z_s = 0.0_f64;
             for a in 0..n_actions {
-                if q_a[a] > 0.0 {
-                    let lv = q_a[a].ln() + self.payoffs[a][s] * inv_kappa;
-                    logits[a] = lv;
-                    if lv > max_logit {
-                        max_logit = lv;
-                    }
-                }
+                z_s += q_a[a] * row[a];
             }
-            let mut z = 0.0_f64;
-            for a in 0..n_actions {
-                if logits[a].is_finite() {
-                    z += (logits[a] - max_logit).exp();
+            if z_s > 0.0 {
+                let inv_zs = 1.0 / z_s;
+                for a in 0..n_actions {
+                    cond[a][s] = (q_a[a] * row[a] * inv_zs).clamp(0.0, 1.0);
                 }
-            }
-            for a in 0..n_actions {
-                cond[a][s] = if logits[a].is_finite() && z > 0.0 {
-                    ((logits[a] - max_logit).exp() / z).clamp(0.0, 1.0)
-                } else {
-                    0.0
-                };
             }
         }
 

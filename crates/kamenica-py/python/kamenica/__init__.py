@@ -6,6 +6,7 @@ from ._kamenica import (
     InattentionCompiler,
     OptimalChannel,
     audit_disclosure,
+    compile_batch,
     solve_binary_persuasion,
 )
 
@@ -15,5 +16,6 @@ __all__ = [
     "InattentionCompiler",
     "OptimalChannel",
     "audit_disclosure",
+    "compile_batch",
     "solve_binary_persuasion",
 ]

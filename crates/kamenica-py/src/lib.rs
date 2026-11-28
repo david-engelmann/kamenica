@@ -329,6 +329,37 @@ fn audit_disclosure(
     Ok(DisclosureAuditReport { inner })
 }
 
+#[pyfunction]
+#[pyo3(signature = (workloads, info_cost_per_nat, max_iter=600, tol=1e-12))]
+fn compile_batch(
+    py: Python<'_>,
+    workloads: Vec<(Vec<f64>, Vec<Vec<f64>>)>,
+    info_cost_per_nat: f64,
+    max_iter: usize,
+    tol: f64,
+) -> PyResult<Vec<OptimalChannel>> {
+    let results = py
+        .allow_threads(|| {
+            let mut out = Vec::with_capacity(workloads.len());
+            for (prior, payoffs) in workloads {
+                let comp = core::InattentionCompiler::new(
+                    prior,
+                    payoffs,
+                    info_cost_per_nat,
+                    max_iter,
+                    tol,
+                )?;
+                out.push(comp.compile()?);
+            }
+            Ok::<Vec<core::OptimalChannel>, core::KamenicaError>(out)
+        })
+        .map_err(to_py_err)?;
+    Ok(results
+        .into_iter()
+        .map(|inner| OptimalChannel { inner })
+        .collect())
+}
+
 #[pymodule]
 fn _kamenica(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<OptimalChannel>()?;
@@ -337,5 +368,6 @@ fn _kamenica(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<DisclosureAuditReport>()?;
     m.add_function(wrap_pyfunction!(solve_binary_persuasion, m)?)?;
     m.add_function(wrap_pyfunction!(audit_disclosure, m)?)?;
+    m.add_function(wrap_pyfunction!(compile_batch, m)?)?;
     Ok(())
 }

@@ -7,6 +7,7 @@ __all__ = [
     "InattentionCompiler",
     "OptimalChannel",
     "audit_disclosure",
+    "compile_batch",
     "solve_binary_persuasion",
 ]
 
@@ -124,3 +125,10 @@ def audit_disclosure(
     sender_payoffs: Sequence[Sequence[float]],
     reference_prior: Sequence[float] | None = None,
 ) -> DisclosureAuditReport: ...
+
+def compile_batch(
+    workloads: Sequence[tuple[Sequence[float], Sequence[Sequence[float]]]],
+    info_cost_per_nat: float,
+    max_iter: int = 600,
+    tol: float = 1e-12,
+) -> list[OptimalChannel]: ...
