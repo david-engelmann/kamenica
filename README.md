@@ -40,7 +40,6 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_persuasion_audit.py`
 
 ```text
 kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)
-Runtime: 51.27 ms | Avg active vocabulary: 4.15 / 16 signals
 ------------------------------------------------------------------------------------
 Channel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare
 ------------------------------------------------------------------------------------
@@ -49,6 +48,10 @@ Blind 3-Bin Coarsening                  1.558           54.7%               8.88
 Raw Full-State Telemetry                3.440            0.0%              15.440
 ------------------------------------------------------------------------------------
 ```
+
+<!-- bench-provenance:start -->
+> **Library time:** median **37.98 ms** (IQR 31.88–57.52 ms) over 5 runs · wall time 283.74 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+<!-- bench-provenance:end -->
 
 ---
 

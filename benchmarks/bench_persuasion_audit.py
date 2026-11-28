@@ -26,6 +26,7 @@ def u01(seed: int) -> float:
 
 
 def run_benchmark() -> None:
+    t_wall0 = time.perf_counter()
     n_workloads = 300
     n_states = 12
     n_actions = 16
@@ -88,10 +89,12 @@ def run_benchmark() -> None:
         coarse_bits += aud.mutual_information_nats / math.log(2.0)
         coarse_net += aud.receiver_realized_utility - kappa * aud.mutual_information_nats
     bit_reduction = 100.0 * (1.0 - km_bits / raw_bits)
+    wall_ms = (time.perf_counter() - t_wall0) * 1000.0
 
     print(
         f"kamenica Rational-Inattention Channel Benchmark ({n_workloads} workloads, 12 states x 16 actions)\n"
         f"Runtime: {elapsed_ms:.2f} ms | Avg active vocabulary: {km_active / n_workloads:.2f} / {n_actions} signals\n"
+        f"Wall time: {wall_ms:.2f} ms (incl. baselines & data generation)\n"
         f"------------------------------------------------------------------------------------\n"
         f"{'Channel Policy':<28} {'Avg Info (bits)':>16} {'Bit Reduction':>15} {'Mean Net Welfare':>19}\n"
         f"------------------------------------------------------------------------------------\n"

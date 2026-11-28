@@ -54,6 +54,6 @@
     <text x="28" y="214" fill="#CBD5E1" class="mono l5">Blind 3-Bin Coarsening                  1.558           54.7%               8.883</text>
     <text x="28" y="236" fill="#F87171" class="mono l6">Raw Full-State Telemetry                3.440            0.0%              15.440</text>
     <text x="28" y="258" fill="#CBD5E1" class="mono l7">------------------------------------------------------------------------------------</text>
-    <text x="28" y="280" fill="#6EE7B7" class="mono l8">✓ -43.1% telemetry bits &amp; +4.46 net attentional welfare (51.27 ms)</text>
+    <text x="28" y="280" fill="#6EE7B7" class="mono l8">✓ -43.1% telemetry bits &amp; +4.46 net attentional welfare</text>
   </g>
 </svg>

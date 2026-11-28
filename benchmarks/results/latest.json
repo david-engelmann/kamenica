@@ -1,0 +1,32 @@
+{
+  "bench_script": "benchmarks/bench_persuasion_audit.py",
+  "iqr_library_ms": [
+    31.88,
+    57.515
+  ],
+  "machine": {
+    "cpu": "Apple M3 Max",
+    "loadavg": [
+      112.26904296875,
+      103.4033203125,
+      115.544921875
+    ],
+    "platform": "macOS-14.6-arm64-arm-64bit",
+    "python": "3.12.7",
+    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+  },
+  "measured_at_parent_sha": "staged-in-scratch",
+  "measured_on": "2026-11-28",
+  "median_library_ms": 37.98,
+  "median_wall_ms": 283.74,
+  "repo": "kamenica",
+  "runs_library_ms": [
+    31.81,
+    45.98,
+    31.95,
+    69.05,
+    37.98
+  ],
+  "stdout": "kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)\nRuntime: 37.98 ms | Avg active vocabulary: 4.15 / 16 signals\nWall time: 230.16 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nChannel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare\n------------------------------------------------------------------------------------\nkamenica (Blahut-Arimoto)               1.957           43.1%              19.903\nBlind 3-Bin Coarsening                  1.558           54.7%               8.883\nRaw Full-State Telemetry                3.440            0.0%              15.440\n------------------------------------------------------------------------------------\n",
+  "version": "0.2.0"
+}
