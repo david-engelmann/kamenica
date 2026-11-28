@@ -1,0 +1,20 @@
+[package]
+name = "kamenica-py"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Python bindings for kamenica: Rational inattention Blahut-Arimoto compression and Bayesian persuasion selective-disclosure auditing"
+publish = false
+
+[lib]
+name = "_kamenica"
+crate-type = ["cdylib"]
+
+[features]
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+kamenica = { path = "../kamenica" }
+pyo3 = { version = "0.24", features = ["abi3-py39"] }

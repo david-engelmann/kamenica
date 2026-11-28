@@ -1,0 +1,40 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "kamenica"
+version = "0.1.0"
+description = "Rational inattention Blahut-Arimoto compression and Bayesian persuasion selective-disclosure auditing"
+readme = "../../README.md"
+requires-python = ">=3.9"
+license = { file = "../../LICENSE" }
+authors = [{ name = "David Engelmann" }]
+keywords = ["bayesian-persuasion", "rational-inattention", "agent-economics", "information-theory", "auditing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/david-engelmann/kamenica"
+Repository = "https://github.com/david-engelmann/kamenica"
+Documentation = "https://github.com/david-engelmann/kamenica#readme"
+Changelog = "https://github.com/david-engelmann/kamenica/blob/main/CHANGELOG.md"
+Issues = "https://github.com/david-engelmann/kamenica/issues"
+
+[tool.maturin]
+python-source = "python"
+module-name = "kamenica._kamenica"
+features = ["pyo3/extension-module"]

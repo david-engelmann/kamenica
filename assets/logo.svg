@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="kamenica logo">
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#0B0F17" stroke="#1E293B" stroke-width="2"/>
+  <polygon points="64,34 92,88 36,88" fill="#0F172A" stroke="#94A3B8" stroke-width="2.2" stroke-linejoin="round"/>
+  <line x1="22" y1="56" x2="52" y2="62" stroke="#E2E8F0" stroke-width="2.2"/>
+  <line x1="22" y1="68" x2="52" y2="64" stroke="#E2E8F0" stroke-width="2.2"/>
+  <line x1="75" y1="60" x2="106" y2="52" stroke="#38BDF8" stroke-width="3"/>
+  <line x1="77" y1="65" x2="106" y2="68" stroke="#10B981" stroke-width="3"/>
+  <line x1="79" y1="70" x2="106" y2="84" stroke="#F59E0B" stroke-width="3"/>
+</svg>
