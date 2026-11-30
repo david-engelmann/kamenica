@@ -67,6 +67,11 @@ impl OptimalChannel {
     }
 
     #[getter]
+    fn duality_gap(&self) -> f64 {
+        self.inner.duality_gap
+    }
+
+    #[getter]
     fn full_info_utility(&self) -> f64 {
         self.inner.full_info_utility
     }
@@ -329,6 +334,84 @@ fn audit_disclosure(
     Ok(DisclosureAuditReport { inner })
 }
 
+#[pyclass(module = "kamenica._kamenica", frozen)]
+#[derive(Clone)]
+pub struct FrontierPoint {
+    inner: core::FrontierPoint,
+}
+
+#[pymethods]
+impl FrontierPoint {
+    #[getter]
+    fn kappa(&self) -> f64 {
+        self.inner.kappa
+    }
+
+    #[getter]
+    fn mutual_information_nats(&self) -> f64 {
+        self.inner.mutual_information_nats
+    }
+
+    #[getter]
+    fn mutual_information_bits(&self) -> f64 {
+        self.inner.mutual_information_bits
+    }
+
+    #[getter]
+    fn expected_gross_utility(&self) -> f64 {
+        self.inner.expected_gross_utility
+    }
+
+    #[getter]
+    fn net_attentional_welfare(&self) -> f64 {
+        self.inner.net_attentional_welfare
+    }
+
+    #[getter]
+    fn duality_gap(&self) -> f64 {
+        self.inner.duality_gap
+    }
+
+    #[getter]
+    fn active_actions(&self) -> usize {
+        self.inner.active_actions
+    }
+
+    #[getter]
+    fn converged(&self) -> bool {
+        self.inner.converged
+    }
+
+    fn __repr__(&self) -> String {
+        format!(
+            "FrontierPoint(kappa={:.4}, mi_bits={:.4}, net_welfare={:.4}, duality_gap={:.2e})",
+            self.inner.kappa,
+            self.inner.mutual_information_bits,
+            self.inner.net_attentional_welfare,
+            self.inner.duality_gap
+        )
+    }
+}
+
+#[pyfunction]
+#[pyo3(signature = (prior, payoffs, kappas, max_iter=600, tol=1e-12))]
+fn frontier(
+    py: Python<'_>,
+    prior: Vec<f64>,
+    payoffs: Vec<Vec<f64>>,
+    kappas: Vec<f64>,
+    max_iter: usize,
+    tol: f64,
+) -> PyResult<Vec<FrontierPoint>> {
+    let results = py
+        .allow_threads(|| core::InattentionCompiler::frontier(prior, payoffs, &kappas, max_iter, tol))
+        .map_err(to_py_err)?;
+    Ok(results
+        .into_iter()
+        .map(|inner| FrontierPoint { inner })
+        .collect())
+}
+
 #[pyfunction]
 #[pyo3(signature = (workloads, info_cost_per_nat, max_iter=600, tol=1e-12))]
 fn compile_batch(
@@ -363,11 +446,13 @@ fn compile_batch(
 #[pymodule]
 fn _kamenica(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<OptimalChannel>()?;
+    m.add_class::<FrontierPoint>()?;
     m.add_class::<InattentionCompiler>()?;
     m.add_class::<BinaryPersuasionEquilibrium>()?;
     m.add_class::<DisclosureAuditReport>()?;
     m.add_function(wrap_pyfunction!(solve_binary_persuasion, m)?)?;
     m.add_function(wrap_pyfunction!(audit_disclosure, m)?)?;
     m.add_function(wrap_pyfunction!(compile_batch, m)?)?;
+    m.add_function(wrap_pyfunction!(frontier, m)?)?;
     Ok(())
 }

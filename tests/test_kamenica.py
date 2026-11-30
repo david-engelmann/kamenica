@@ -176,3 +176,67 @@ def test_snapshot_bytes_roundtrip() -> None:
     )
     with pytest.raises(ValueError):
         kamenica.InattentionCompiler.from_bytes(b"garbage")
+
+
+def test_duality_gap_certificate() -> None:
+    prior = [0.3, 0.45, 0.25]
+    payoffs = [
+        [10.0, 0.0, 2.0],
+        [0.0, 9.0, 3.0],
+        [1.0, 2.0, 11.0],
+        [4.0, 4.0, 4.0],
+    ]
+    ch = kamenica.InattentionCompiler(prior, payoffs, 0.8).compile()
+    assert ch.duality_gap >= 0.0
+    assert ch.duality_gap <= 1e-6
+    # The variational bound recomputed from the channel's own
+    # marginals must equal net welfare plus the gap.
+    kappa = 0.8
+    ub = 0.0
+    for s in range(3):
+        m = max(payoffs[a][s] for a in range(4) if ch.action_marginals[a] > 0.0)
+        z = sum(
+            ch.action_marginals[a] * math.exp((payoffs[a][s] - m) / kappa)
+            for a in range(4)
+            if ch.action_marginals[a] > 0.0
+        )
+        ub += prior[s] * (m + kappa * math.log(z))
+    assert math.isclose(
+        ub - ch.net_attentional_welfare, ch.duality_gap, abs_tol=1e-6
+    )
+
+
+def test_frontier_monotonicity_and_endpoints() -> None:
+    prior = [0.3, 0.45, 0.25]
+    payoffs = [
+        [10.0, 0.0, 2.0],
+        [0.0, 9.0, 3.0],
+        [1.0, 2.0, 11.0],
+        [4.0, 4.0, 4.0],
+    ]
+    kappas = [0.01, 0.2, 0.8, 3.0, 12.0, 48.0]
+    pts = kamenica.frontier(prior, payoffs, kappas)
+    assert [p.kappa for p in pts] == kappas
+    for prev, cur in zip(pts, pts[1:]):
+        assert cur.mutual_information_nats <= prev.mutual_information_nats + 1e-9
+        assert cur.net_attentional_welfare <= prev.net_attentional_welfare + 1e-9
+        assert cur.duality_gap >= 0.0
+    probe = kamenica.InattentionCompiler(prior, payoffs, 1.0).compile()
+    assert pts[-1].mutual_information_nats <= 1e-6
+    assert math.isclose(
+        pts[-1].net_attentional_welfare, probe.no_info_utility, abs_tol=1e-6
+    )
+    assert math.isclose(
+        pts[0].net_attentional_welfare, probe.full_info_utility, abs_tol=0.02
+    )
+
+
+def test_frontier_validation() -> None:
+    prior = [0.5, 0.5]
+    payoffs = [[3.0, 0.0], [0.0, 2.0]]
+    with pytest.raises(ValueError):
+        kamenica.frontier(prior, payoffs, [])
+    with pytest.raises(ValueError):
+        kamenica.frontier(prior, payoffs, [1.0, -2.0])
+    with pytest.raises(ValueError):
+        kamenica.frontier(prior, payoffs, [float("nan")])

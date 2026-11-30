@@ -3,19 +3,23 @@
 from ._kamenica import (
     BinaryPersuasionEquilibrium,
     DisclosureAuditReport,
+    FrontierPoint,
     InattentionCompiler,
     OptimalChannel,
     audit_disclosure,
     compile_batch,
+    frontier,
     solve_binary_persuasion,
 )
 
 __all__ = [
     "BinaryPersuasionEquilibrium",
     "DisclosureAuditReport",
+    "FrontierPoint",
     "InattentionCompiler",
     "OptimalChannel",
     "audit_disclosure",
     "compile_batch",
+    "frontier",
     "solve_binary_persuasion",
 ]

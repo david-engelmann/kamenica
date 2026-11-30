@@ -4,7 +4,25 @@ All notable changes to `kamenica` are documented in this file.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-11-30
+
 ### Added
+- Phase 2 upgrade (brief §5): `InattentionCompiler::frontier`
+  rate–utility sweep API (Python `kamenica.frontier` returning
+  `FrontierPoint` summaries) and a `duality_gap` certificate field
+  on `OptimalChannel` — the variational upper bound
+  `kappa * E_s[log sum_a q(a) exp(U(a, s) / kappa)]` at the
+  channel's own marginals minus its net welfare, nonnegative for
+  every feasible channel and zero at the Blahut–Arimoto fixed
+  point. Oracles in `crates/kamenica/tests/phase2_frontier.rs`:
+  the bound is recomputed independently and shown to dominate
+  2,000 random feasible channels across 200 random problems,
+  converged gaps are at most 1e-6, and the frontier is monotone
+  with the correct full-information and no-information endpoint
+  limits. Benchmark refreshed: the 300-channel suite now also
+  reports the mean duality gap (5.4e-16) and a seven-point
+  frontier sweep. Test counts: **15 Rust** (2 unit + 13
+  integration), **14 Python**.
 - Phase 1 correctness hardening (brief §5, gates G1–G4): binary
   persuasion solver vs the Kamenica–Gentzkow concave-envelope closed
   form on 1,000 random instances (Bayes plausibility and threshold

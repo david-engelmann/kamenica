@@ -31,7 +31,7 @@ dependencies = [
 
 [[package]]
 name = "kamenica"
-version = "0.2.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "thiserror",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "kamenica-py"
-version = "0.2.0"
+version = "0.4.0"
 dependencies = [
  "kamenica",
  "pyo3",

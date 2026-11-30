@@ -49,6 +49,8 @@ pub enum KamenicaError {
     InvalidPayoffMatrix,
     #[error("info_cost_per_nat must be finite and > 0 (got {0})")]
     InvalidInfoCost(f64),
+    #[error("frontier sweep requires at least one kappa")]
+    EmptyKappaSweep,
     #[error("invalid convergence parameters: max_iter={max_iter}, tol={tol}")]
     InvalidSolverParams { max_iter: usize, tol: f64 },
     #[error("invalid binary persuasion parameters: prior={prior}, threshold={threshold} (require (0, 1))")]
@@ -104,6 +106,16 @@ pub struct OptimalChannel {
     pub expected_gross_utility: f64,
     pub attention_cost: f64,
     pub net_attentional_welfare: f64,
+    /// Duality-gap certificate: the variational upper bound
+    /// `kappa * E_s[log sum_a q(a) exp(U(a, s) / kappa)]`, evaluated
+    /// at this channel's own action marginals `q`, minus
+    /// `net_attentional_welfare`. The bound holds for every strictly
+    /// positive marginal `q` and every feasible channel, so the gap
+    /// is nonnegative for any compiled channel and vanishes exactly
+    /// at the Blahut–Arimoto fixed point; it certifies how far the
+    /// returned channel can be from optimal.
+    #[serde(default)]
+    pub duality_gap: f64,
     pub full_info_utility: f64,
     pub no_info_utility: f64,
     pub iterations: usize,
@@ -383,6 +395,30 @@ impl InattentionCompiler {
         let mi_nats = mi.total().max(0.0);
         let gross_val = gross.total();
         let att_cost = self.info_cost_per_nat * mi_nats;
+        let net_welfare = gross_val - att_cost;
+
+        // Variational (Gibbs) upper bound on the optimal net welfare,
+        // evaluated at the channel's own action marginals: for every
+        // strictly positive q, kappa * E_s[log sum_a q(a) exp(U/kappa)]
+        // bounds the net welfare of every feasible channel. The
+        // difference to this channel's net welfare is the duality gap.
+        let mut ub = NeumaierSum::default();
+        for s in 0..n_states {
+            let mut m = f64::NEG_INFINITY;
+            for a in 0..n_actions {
+                if q_a[a] > 0.0 && self.payoffs[a][s] > m {
+                    m = self.payoffs[a][s];
+                }
+            }
+            let mut z = NeumaierSum::default();
+            for a in 0..n_actions {
+                if q_a[a] > 0.0 {
+                    z.add(q_a[a] * ((self.payoffs[a][s] - m) * inv_kappa).exp());
+                }
+            }
+            ub.add(self.prior[s] * (m + self.info_cost_per_nat * z.total().ln()));
+        }
+        let duality_gap = (ub.total() - net_welfare).max(0.0);
 
         Ok(OptimalChannel {
             transition: cond,
@@ -394,7 +430,8 @@ impl InattentionCompiler {
             state_entropy_nats: h_state.total().max(0.0),
             expected_gross_utility: gross_val,
             attention_cost: att_cost,
-            net_attentional_welfare: gross_val - att_cost,
+            net_attentional_welfare: net_welfare,
+            duality_gap,
             full_info_utility: full_info.total(),
             no_info_utility: no_info_best,
             iterations,
@@ -455,6 +492,65 @@ impl InattentionCompiler {
             return Err(KamenicaError::CorruptedSnapshot("trailing bytes"));
         }
         Self::new(prior, payoffs, kappa, max_iter, tol)
+    }
+}
+
+/// One point on the rate–utility frontier: the optimal channel's
+/// summary statistics at a single attention price `kappa`, as
+/// returned by [`InattentionCompiler::frontier`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FrontierPoint {
+    /// Attention price (info cost per nat) for this point.
+    pub kappa: f64,
+    pub mutual_information_nats: f64,
+    pub mutual_information_bits: f64,
+    pub expected_gross_utility: f64,
+    pub net_attentional_welfare: f64,
+    /// Duality-gap certificate of the underlying channel; see
+    /// [`OptimalChannel::duality_gap`].
+    pub duality_gap: f64,
+    /// Number of actions receiving non-negligible probability mass.
+    pub active_actions: usize,
+    pub converged: bool,
+}
+
+impl InattentionCompiler {
+    /// Sweep the rate–utility frontier over `kappas`, compiling the
+    /// optimal channel at each attention price and returning its
+    /// summary statistics in the order the prices were given.
+    ///
+    /// At exact optima, mutual information and net attentional
+    /// welfare are both non-increasing as `kappa` grows: a higher
+    /// attention price buys a coarser channel and weakly less net
+    /// welfare, with the frontier running from the full-information
+    /// value at `kappa -> 0` to the no-information value at
+    /// `kappa -> infinity`.
+    pub fn frontier(
+        prior: Vec<f64>,
+        payoffs: Vec<Vec<f64>>,
+        kappas: &[f64],
+        max_iter: usize,
+        tol: f64,
+    ) -> Result<Vec<FrontierPoint>, KamenicaError> {
+        if kappas.is_empty() {
+            return Err(KamenicaError::EmptyKappaSweep);
+        }
+        let mut out = Vec::with_capacity(kappas.len());
+        for &kappa in kappas {
+            let compiler = Self::new(prior.clone(), payoffs.clone(), kappa, max_iter, tol)?;
+            let ch = compiler.compile()?;
+            out.push(FrontierPoint {
+                kappa,
+                mutual_information_nats: ch.mutual_information_nats,
+                mutual_information_bits: ch.mutual_information_bits,
+                expected_gross_utility: ch.expected_gross_utility,
+                net_attentional_welfare: ch.net_attentional_welfare,
+                duality_gap: ch.duality_gap,
+                active_actions: ch.active_actions.len(),
+                converged: ch.converged,
+            });
+        }
+        Ok(out)
     }
 }
 

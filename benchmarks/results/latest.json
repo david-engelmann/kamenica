@@ -1,32 +1,32 @@
 {
   "bench_script": "benchmarks/bench_persuasion_audit.py",
   "iqr_library_ms": [
-    31.88,
-    57.515
+    167.66,
+    190.48
   ],
   "machine": {
-    "cpu": "Apple M3 Max",
+    "cpu": "AMD EPYC 9D25 126-Core Processor (Muse VM, shared)",
     "loadavg": [
-      112.26904296875,
-      103.4033203125,
-      115.544921875
+      15.673828125,
+      13.73828125,
+      6.625
     ],
-    "platform": "macOS-14.6-arm64-arm-64bit",
-    "python": "3.12.7",
-    "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew)"
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "python": "3.12.3",
+    "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)"
   },
-  "measured_at_parent_sha": "staged-in-scratch",
-  "measured_on": "2026-11-28",
-  "median_library_ms": 37.98,
-  "median_wall_ms": 283.74,
+  "measured_at_parent_sha": "780368e",
+  "measured_on": "2026-11-30",
+  "median_library_ms": 169.41,
+  "median_wall_ms": 728.63,
   "repo": "kamenica",
   "runs_library_ms": [
-    31.81,
-    45.98,
-    31.95,
-    69.05,
-    37.98
+    123.47,
+    167.66,
+    169.41,
+    190.48,
+    262.26
   ],
-  "stdout": "kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)\nRuntime: 37.98 ms | Avg active vocabulary: 4.15 / 16 signals\nWall time: 230.16 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nChannel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare\n------------------------------------------------------------------------------------\nkamenica (Blahut-Arimoto)               1.957           43.1%              19.903\nBlind 3-Bin Coarsening                  1.558           54.7%               8.883\nRaw Full-State Telemetry                3.440            0.0%              15.440\n------------------------------------------------------------------------------------\n",
-  "version": "0.2.0"
+  "stdout": "kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)\nRuntime: 169.41 ms | Avg active vocabulary: 4.15 / 16 signals\nWall time: 614.08 ms (incl. baselines & data generation)\n------------------------------------------------------------------------------------\nChannel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare\n------------------------------------------------------------------------------------\nkamenica (Blahut-Arimoto)               1.957           43.1%              19.903\nBlind 3-Bin Coarsening                  1.558           54.7%               8.883\nRaw Full-State Telemetry                3.440            0.0%              15.440\n------------------------------------------------------------------------------------\nMean duality gap over 300 channels: 5.447e-16\nRate-utility frontier (workload 0):\n   kappa  Info (bits)  Gross Utility   Net Welfare   Duality Gap\n    0.25       2.1920        26.2045       25.8246     0.000e+00\n    0.50       2.0962        26.1797       25.4532     0.000e+00\n    1.00       1.9914        26.1312       24.7508     0.000e+00\n    2.00       1.9914        26.1312       23.3705     0.000e+00\n    4.50       1.9883        26.1225       19.9206     0.000e+00\n    9.00       1.8254        25.2789       13.8917     0.000e+00\n   18.00       1.0378        17.9159        4.9670     1.776e-15\n",
+  "version": "0.4.0"
 }

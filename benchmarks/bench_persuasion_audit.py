@@ -64,6 +64,7 @@ def run_benchmark() -> None:
     km_net = 0.0
     km_bits = 0.0
     km_active = 0.0
+    km_gap = 0.0
 
     raw_net = 0.0
     raw_bits = 0.0
@@ -75,6 +76,7 @@ def run_benchmark() -> None:
         km_net += ch.net_attentional_welfare
         km_bits += ch.mutual_information_bits
         km_active += len(ch.active_actions)
+        km_gap += ch.duality_gap
 
         # Baseline 2: Raw full-state telemetry dump pays kappa * H(Theta)
         raw_bits += ch.state_entropy_nats / math.log(2.0)
@@ -103,6 +105,20 @@ def run_benchmark() -> None:
         f"{'Raw Full-State Telemetry':<28} {raw_bits / n_workloads:>16.3f} {'0.0%':>15} {raw_net / n_workloads:>19.3f}\n"
         f"------------------------------------------------------------------------------------"
     )
+
+    # Phase 2: duality-gap certificate summary + rate-utility frontier
+    # sweep on the first workload.
+    print(f"Mean duality gap over {n_workloads} channels: {km_gap / n_workloads:.3e}")
+    sweep_kappas = [0.25, 0.5, 1.0, 2.0, 4.5, 9.0, 18.0]
+    points = kamenica.frontier(workloads[0][0], workloads[0][1], sweep_kappas)
+    print("Rate-utility frontier (workload 0):")
+    print(f"{'kappa':>8} {'Info (bits)':>12} {'Gross Utility':>14} {'Net Welfare':>13} {'Duality Gap':>13}")
+    for p in points:
+        print(
+            f"{p.kappa:>8.2f} {p.mutual_information_bits:>12.4f} "
+            f"{p.expected_gross_utility:>14.4f} {p.net_attentional_welfare:>13.4f} "
+            f"{p.duality_gap:>13.3e}"
+        )
 
 
 if __name__ == "__main__":

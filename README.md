@@ -40,6 +40,8 @@ Reproduce locally with `./.venv/bin/python benchmarks/bench_persuasion_audit.py`
 
 ```text
 kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)
+Runtime: 169.41 ms | Avg active vocabulary: 4.15 / 16 signals
+Wall time: 614.08 ms (incl. baselines & data generation)
 ------------------------------------------------------------------------------------
 Channel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare
 ------------------------------------------------------------------------------------
@@ -47,11 +49,52 @@ kamenica (Blahut-Arimoto)               1.957           43.1%              19.90
 Blind 3-Bin Coarsening                  1.558           54.7%               8.883
 Raw Full-State Telemetry                3.440            0.0%              15.440
 ------------------------------------------------------------------------------------
+Mean duality gap over 300 channels: 5.447e-16
+Rate-utility frontier (workload 0):
+   kappa  Info (bits)  Gross Utility   Net Welfare   Duality Gap
+    0.25       2.1920        26.2045       25.8246     0.000e+00
+    0.50       2.0962        26.1797       25.4532     0.000e+00
+    1.00       1.9914        26.1312       24.7508     0.000e+00
+    2.00       1.9914        26.1312       23.3705     0.000e+00
+    4.50       1.9883        26.1225       19.9206     0.000e+00
+    9.00       1.8254        25.2789       13.8917     0.000e+00
+   18.00       1.0378        17.9159        4.9670     1.776e-15
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **37.98 ms** (IQR 31.88–57.52 ms) over 5 runs · wall time 283.74 ms · Apple M3 Max · rustc 1.99.1 (58cf8f9c3 2026-10-13) (Homebrew) · Python 3.12.7 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **169.41 ms** (IQR 167.66–190.48 ms) over 5 runs · wall time 728.63 ms · AMD EPYC 9D25 (Muse VM, shared) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
+
+## Rate–Utility Frontier and Duality Certificates (0.4.0)
+
+Every compiled channel now carries a `duality_gap` certificate: the
+variational upper bound
+`kappa * E[log sum_a q(a) exp(U(a, s) / kappa)]`, evaluated at the
+channel's own action marginals, minus its net welfare. The bound holds
+for every feasible channel, so the gap is nonnegative and vanishes at
+the Blahut–Arimoto fixed point; it certifies how far the returned
+channel can be from optimal. Over the 300 benchmark channels the mean
+gap is at machine precision.
+
+`frontier(kappas)` sweeps the rate–utility frontier in one call,
+compiling the optimal channel at each attention price and returning
+summary points (mutual information, gross and net welfare, duality
+gap, active vocabulary). Mutual information and net welfare are both
+non-increasing in `kappa`, running from the full-information value at
+`kappa -> 0` to the no-information value at `kappa -> infinity`.
+
+```rust
+let points = InattentionCompiler::frontier(prior, payoffs, &[0.25, 1.0, 4.5], 600, 1e-12)?;
+for p in &points {
+    println!("kappa={:.2} bits={:.3} net={:.3} gap={:.2e}",
+        p.kappa, p.mutual_information_bits, p.net_attentional_welfare, p.duality_gap);
+}
+```
+
+```python
+for p in kamenica.frontier(prior, payoffs, [0.25, 1.0, 4.5]):
+    print(p.kappa, p.mutual_information_bits, p.net_attentional_welfare, p.duality_gap)
+```
 
 ---
 
