@@ -104,7 +104,7 @@ Rate-utility frontier (workload 0):
 ```
 
 <!-- bench-provenance:start -->
-> **Library time:** median **169.41 ms** (IQR 167.66–190.48 ms) over 5 runs · wall time 728.63 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
+> **Library time:** median **169.41 ms** (IQR 167.66 to 190.48 ms) over 5 runs · wall time 728.63 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
 <!-- bench-provenance:end -->
 
 ---
