@@ -34,6 +34,24 @@ Inter-agent communication suffers from two dual information-theoretic pathologie
 
 ---
 
+## Installation
+
+### Python (`PyPI` — prebuilt `abi3` wheels)
+
+```bash
+pip install kamenica
+# or with uv:
+uv add kamenica
+```
+
+### Rust (`crates.io` — zero Python dependencies)
+
+```bash
+cargo add kamenica
+```
+
+---
+
 ## Benchmark: 300 Telemetry Compression Channels (`12 x 16`)
 
 Reproduce locally with `./.venv/bin/python benchmarks/bench_persuasion_audit.py`:
