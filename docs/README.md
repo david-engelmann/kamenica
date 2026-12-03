@@ -8,4 +8,4 @@
 
 The API reference is the rustdoc for the `kamenica` crate. Build it locally with `cargo doc -p kamenica --no-deps --open`.
 
-Runnable examples live in [crates/kamenica/examples](../crates/kamenica/examples) for Rust and [examples](../examples) for Python.
+Runnable examples live in [crates/kamenica/examples](../crates/kamenica/examples) for Rust and [examples](../examples) for Python. [examples/README.md](../examples/README.md) lists each one with the command to run it and its output.

@@ -1,3 +1,8 @@
+//! Python bindings for the `kamenica` crate, built with PyO3 and imported as the `kamenica` package.
+//!
+//! Each class here wraps the core type of the same name and forwards to it; see the `kamenica`
+//! crate documentation for the math and the parameter rules.
+
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
@@ -8,6 +13,8 @@ fn to_py_err(err: core::KamenicaError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
+/// Python `OptimalChannel`: a solved rational-inattention channel, wrapping
+/// `kamenica::OptimalChannel`.
 #[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct OptimalChannel {
@@ -101,6 +108,8 @@ impl OptimalChannel {
     }
 }
 
+/// Python `InattentionCompiler`: the rational-inattention channel solver, wrapping
+/// `kamenica::InattentionCompiler`.
 #[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct InattentionCompiler {
@@ -154,6 +163,8 @@ impl InattentionCompiler {
     }
 }
 
+/// Python `BinaryPersuasionEquilibrium`: the exact binary Bayesian persuasion solution,
+/// wrapping `kamenica::BinaryPersuasionEquilibrium`.
 #[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct BinaryPersuasionEquilibrium {
@@ -210,6 +221,8 @@ impl BinaryPersuasionEquilibrium {
     }
 }
 
+/// Python `DisclosureAuditReport`: an empirical audit of a summarizer channel, wrapping
+/// `kamenica::DisclosureAuditReport`.
 #[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct DisclosureAuditReport {
@@ -332,6 +345,8 @@ fn audit_disclosure(
     Ok(DisclosureAuditReport { inner })
 }
 
+/// Python `FrontierPoint`: one point on the rate-utility frontier, wrapping
+/// `kamenica::FrontierPoint`.
 #[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct FrontierPoint {
