@@ -73,6 +73,26 @@ kappa   bits    gross    net      gap        active
 
 ---
 
+## Installation
+
+`kamenica` is not published to crates.io or PyPI yet, so `cargo add kamenica` and `pip install kamenica` do not work today. Both packages install from this repository.
+
+Rust, as a git dependency in your `Cargo.toml`:
+
+```toml
+[dependencies]
+kamenica = { git = "https://github.com/david-engelmann/kamenica" }
+```
+
+Python, built from source with a Rust toolchain installed:
+
+```bash
+python3 -m venv .venv
+./.venv/bin/pip install "kamenica @ git+https://github.com/david-engelmann/kamenica#subdirectory=crates/kamenica-py"
+```
+
+---
+
 ## Benchmark
 
 300 telemetry channels with 12 states and 16 actions. Reproduce with `./.venv/bin/python benchmarks/bench_persuasion_audit.py` after the Python setup in [docs/benchmark.md](./docs/benchmark.md).
