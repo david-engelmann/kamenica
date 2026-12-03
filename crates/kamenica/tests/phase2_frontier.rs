@@ -29,7 +29,11 @@ impl SplitMix64 {
     }
 }
 
-fn random_problem(rng: &mut SplitMix64, n_states: usize, n_actions: usize) -> (Vec<f64>, Vec<Vec<f64>>) {
+fn random_problem(
+    rng: &mut SplitMix64,
+    n_states: usize,
+    n_actions: usize,
+) -> (Vec<f64>, Vec<Vec<f64>>) {
     let mut raw: Vec<f64> = (0..n_states).map(|_| 0.05 + rng.unit()).collect();
     let tot: f64 = raw.iter().sum();
     for p in &mut raw {
@@ -96,7 +100,11 @@ fn duality_gap_is_tight_and_bounds_random_channels() {
             .unwrap()
             .compile()
             .unwrap();
-        assert!(ch.duality_gap >= 0.0, "case {case}: negative gap {}", ch.duality_gap);
+        assert!(
+            ch.duality_gap >= 0.0,
+            "case {case}: negative gap {}",
+            ch.duality_gap
+        );
         if ch.converged {
             assert!(
                 ch.duality_gap <= 1e-6,
@@ -122,8 +130,8 @@ fn duality_gap_is_tight_and_bounds_random_channels() {
                 for v in &mut col {
                     *v /= tot;
                 }
-                for a in 0..n_actions {
-                    trans[a][s] = col[a];
+                for (row, &val) in trans.iter_mut().zip(col.iter()) {
+                    row[s] = val;
                 }
             }
             let v = channel_value(&prior, &payoffs, kappa, &trans);
@@ -149,7 +157,11 @@ fn frontier_is_monotone_with_correct_endpoints() {
     assert_eq!(pts.len(), kappas.len());
     for (p, &k) in pts.iter().zip(&kappas) {
         assert_eq!(p.kappa, k);
-        assert!(p.duality_gap >= 0.0 && p.duality_gap <= 1e-6, "gap {} at kappa {k}", p.duality_gap);
+        assert!(
+            p.duality_gap >= 0.0 && p.duality_gap <= 1e-6,
+            "gap {} at kappa {k}",
+            p.duality_gap
+        );
     }
     for w in pts.windows(2) {
         assert!(
@@ -183,7 +195,11 @@ fn frontier_is_monotone_with_correct_endpoints() {
     .compile()
     .unwrap();
     let hi = pts.last().unwrap();
-    assert!(hi.mutual_information_nats <= 1e-6, "MI at kappa 48: {}", hi.mutual_information_nats);
+    assert!(
+        hi.mutual_information_nats <= 1e-6,
+        "MI at kappa 48: {}",
+        hi.mutual_information_nats
+    );
     assert!(
         (hi.net_attentional_welfare - probe.no_info_utility).abs() <= 1e-6,
         "net {} vs no-info {}",
@@ -203,7 +219,8 @@ fn frontier_is_monotone_with_correct_endpoints() {
 fn frontier_points_match_compile_and_validation_fires() {
     let prior = vec![0.5, 0.5];
     let payoffs = vec![vec![3.0, 0.0], vec![0.0, 2.0]];
-    let pts = InattentionCompiler::frontier(prior.clone(), payoffs.clone(), &[0.7], 600, 1e-12).unwrap();
+    let pts =
+        InattentionCompiler::frontier(prior.clone(), payoffs.clone(), &[0.7], 600, 1e-12).unwrap();
     let ch = InattentionCompiler::new(prior.clone(), payoffs.clone(), 0.7, 600, 1e-12)
         .unwrap()
         .compile()
@@ -212,9 +229,12 @@ fn frontier_points_match_compile_and_validation_fires() {
     assert_eq!(pts[0].duality_gap, ch.duality_gap);
     assert_eq!(pts[0].active_actions, ch.active_actions.len());
 
-    let err = InattentionCompiler::frontier(prior.clone(), payoffs.clone(), &[], 600, 1e-12).unwrap_err();
+    let err =
+        InattentionCompiler::frontier(prior.clone(), payoffs.clone(), &[], 600, 1e-12).unwrap_err();
     assert_eq!(err, KamenicaError::EmptyKappaSweep);
-    let err = InattentionCompiler::frontier(prior.clone(), payoffs.clone(), &[1.0, -2.0], 600, 1e-12).unwrap_err();
+    let err =
+        InattentionCompiler::frontier(prior.clone(), payoffs.clone(), &[1.0, -2.0], 600, 1e-12)
+            .unwrap_err();
     assert!(matches!(err, KamenicaError::InvalidInfoCost(_)));
     let err = InattentionCompiler::frontier(prior, payoffs, &[f64::NAN], 600, 1e-12).unwrap_err();
     assert!(matches!(err, KamenicaError::InvalidInfoCost(_)));

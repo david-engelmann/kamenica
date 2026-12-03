@@ -8,7 +8,7 @@ fn to_py_err(err: core::KamenicaError) -> PyErr {
     PyValueError::new_err(err.to_string())
 }
 
-#[pyclass(module = "kamenica._kamenica", frozen)]
+#[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct OptimalChannel {
     inner: core::OptimalChannel,
@@ -101,7 +101,7 @@ impl OptimalChannel {
     }
 }
 
-#[pyclass(module = "kamenica._kamenica", frozen)]
+#[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct InattentionCompiler {
     inner: core::InattentionCompiler,
@@ -125,9 +125,7 @@ impl InattentionCompiler {
     }
 
     fn compile(&self, py: Python<'_>) -> PyResult<OptimalChannel> {
-        let inner = py
-            .allow_threads(|| self.inner.compile())
-            .map_err(to_py_err)?;
+        let inner = py.detach(|| self.inner.compile()).map_err(to_py_err)?;
         Ok(OptimalChannel { inner })
     }
 
@@ -156,7 +154,7 @@ impl InattentionCompiler {
     }
 }
 
-#[pyclass(module = "kamenica._kamenica", frozen)]
+#[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct BinaryPersuasionEquilibrium {
     inner: core::BinaryPersuasionEquilibrium,
@@ -212,7 +210,7 @@ impl BinaryPersuasionEquilibrium {
     }
 }
 
-#[pyclass(module = "kamenica._kamenica", frozen)]
+#[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct DisclosureAuditReport {
     inner: core::DisclosureAuditReport,
@@ -322,7 +320,7 @@ fn audit_disclosure(
     reference_prior: Option<Vec<f64>>,
 ) -> PyResult<DisclosureAuditReport> {
     let inner = py
-        .allow_threads(|| {
+        .detach(|| {
             core::audit_disclosure(
                 &counts,
                 &receiver_payoffs,
@@ -334,7 +332,7 @@ fn audit_disclosure(
     Ok(DisclosureAuditReport { inner })
 }
 
-#[pyclass(module = "kamenica._kamenica", frozen)]
+#[pyclass(module = "kamenica._kamenica", frozen, from_py_object)]
 #[derive(Clone)]
 pub struct FrontierPoint {
     inner: core::FrontierPoint,
@@ -404,7 +402,7 @@ fn frontier(
     tol: f64,
 ) -> PyResult<Vec<FrontierPoint>> {
     let results = py
-        .allow_threads(|| core::InattentionCompiler::frontier(prior, payoffs, &kappas, max_iter, tol))
+        .detach(|| core::InattentionCompiler::frontier(prior, payoffs, &kappas, max_iter, tol))
         .map_err(to_py_err)?;
     Ok(results
         .into_iter()
@@ -422,7 +420,7 @@ fn compile_batch(
     tol: f64,
 ) -> PyResult<Vec<OptimalChannel>> {
     let results = py
-        .allow_threads(|| {
+        .detach(|| {
             let mut out = Vec::with_capacity(workloads.len());
             for (prior, payoffs) in workloads {
                 let comp = core::InattentionCompiler::new(

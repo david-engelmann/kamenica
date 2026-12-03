@@ -41,26 +41,35 @@ const LN_2: f64 = std::f64::consts::LN_2;
 /// Typed errors returned by `kamenica` channel compilers and persuasion auditors.
 #[derive(Debug, Clone, PartialEq, Error)]
 pub enum KamenicaError {
+    /// The prior is empty, has a non-finite or non-positive entry, or does not sum to 1.
     #[error("prior must be non-empty, finite, strictly positive, and sum to 1.0")]
     InvalidPrior,
+    /// The payoff matrix is empty, ragged, mismatched with the prior, or has a non-finite entry.
     #[error(
         "payoff matrix must be non-empty with shape [num_actions][num_states] and finite entries"
     )]
     InvalidPayoffMatrix,
+    /// The information cost per nat is not finite and strictly positive.
     #[error("info_cost_per_nat must be finite and > 0 (got {0})")]
     InvalidInfoCost(f64),
+    /// A frontier sweep was called with no attention prices.
     #[error("frontier sweep requires at least one kappa")]
     EmptyKappaSweep,
+    /// The iteration cap is zero or the tolerance is not finite and strictly inside (0, 1).
     #[error("invalid convergence parameters: max_iter={max_iter}, tol={tol}")]
     InvalidSolverParams { max_iter: usize, tol: f64 },
+    /// The binary persuasion prior or receiver threshold lies outside the open interval (0, 1).
     #[error("invalid binary persuasion parameters: prior={prior}, threshold={threshold} (require (0, 1))")]
     InvalidBinaryPersuasion { prior: f64, threshold: f64 },
+    /// The contingency table is empty, ragged, or has a zero total count.
     #[error(
         "contingency table must be non-empty [num_signals][num_states] with positive total count"
     )]
     InvalidContingencyCounts,
+    /// The reference prior has the wrong length, a negative or non-finite entry, or does not sum to 1.
     #[error("reference prior length mismatch or invalid probabilities")]
     InvalidReferencePrior,
+    /// A binary snapshot could not be decoded, with the reason given.
     #[error("corrupted binary state snapshot: {0}")]
     CorruptedSnapshot(&'static str),
 }
@@ -100,11 +109,17 @@ pub struct OptimalChannel {
     pub posteriors: Vec<Vec<f64>>,
     /// Action indices receiving non-negligible probability mass (`P*(a) >= 1e-4`).
     pub active_actions: Vec<usize>,
+    /// Mutual information between state and signal, in nats.
     pub mutual_information_nats: f64,
+    /// Mutual information between state and signal, in bits.
     pub mutual_information_bits: f64,
+    /// Entropy of the prior over states, in nats. Upper bound on the mutual information.
     pub state_entropy_nats: f64,
+    /// Expected payoff of the recommended actions before the attention cost.
     pub expected_gross_utility: f64,
+    /// Attention cost, equal to `info_cost_per_nat * mutual_information_nats`.
     pub attention_cost: f64,
+    /// Expected gross utility minus the attention cost.
     pub net_attentional_welfare: f64,
     /// Duality-gap certificate: the variational upper bound
     /// `kappa * E_s[log sum_a q(a) exp(U(a, s) / kappa)]`, evaluated
@@ -116,9 +131,13 @@ pub struct OptimalChannel {
     /// returned channel can be from optimal.
     #[serde(default)]
     pub duality_gap: f64,
+    /// Expected payoff if the receiver saw the exact state, with no attention cost.
     pub full_info_utility: f64,
+    /// Expected payoff of the best single action chosen on the prior alone.
     pub no_info_utility: f64,
+    /// Number of Blahut-Arimoto iterations run.
     pub iterations: usize,
+    /// Whether the iteration met the tolerance before reaching the iteration cap.
     pub converged: bool,
 }
 
@@ -439,6 +458,7 @@ impl InattentionCompiler {
         })
     }
 
+    /// Serialize the compiler configuration (prior, payoffs, cost, and solver settings) to a little-endian binary snapshot with a magic header.
     #[must_use]
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut buf = Vec::new();
@@ -459,6 +479,12 @@ impl InattentionCompiler {
         buf
     }
 
+    /// Decode a snapshot written by [`InattentionCompiler::to_bytes`] and re-validate it.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`KamenicaError::CorruptedSnapshot`] for a bad header or truncated input, and the
+    /// usual validation errors if the decoded configuration is invalid.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, KamenicaError> {
         let mut cur = 0usize;
         if bytes.len() < 4 || &bytes[0..4] != SNAP_KAMENICA {
@@ -502,15 +528,20 @@ impl InattentionCompiler {
 pub struct FrontierPoint {
     /// Attention price (info cost per nat) for this point.
     pub kappa: f64,
+    /// Mutual information of the optimal channel at this price, in nats.
     pub mutual_information_nats: f64,
+    /// Mutual information of the optimal channel at this price, in bits.
     pub mutual_information_bits: f64,
+    /// Expected payoff before the attention cost.
     pub expected_gross_utility: f64,
+    /// Expected payoff minus the attention cost.
     pub net_attentional_welfare: f64,
     /// Duality-gap certificate of the underlying channel; see
     /// [`OptimalChannel::duality_gap`].
     pub duality_gap: f64,
     /// Number of actions receiving non-negligible probability mass.
     pub active_actions: usize,
+    /// Whether the underlying compile met the tolerance.
     pub converged: bool,
 }
 
@@ -557,7 +588,9 @@ impl InattentionCompiler {
 /// Exact Kamenica & Gentzkow (2011) concavification equilibrium for binary persuasion.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct BinaryPersuasionEquilibrium {
+    /// Prior probability of the good state, as passed in.
     pub prior: f64,
+    /// Posterior the receiver needs before approving, as passed in.
     pub receiver_threshold: f64,
     /// Conditional probability `P(recommend_approve | state = 1 [good])`.
     pub prob_recommend_given_good: f64,
@@ -622,19 +655,33 @@ pub fn solve_binary_persuasion(
 /// and strategic Kamenica–Gentzkow persuasion rent on a subagent summarizer channel.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DisclosureAuditReport {
+    /// Sum of all counts in the contingency table.
     pub total_observations: u64,
+    /// Empirical state frequencies, `empirical_prior[state]`.
     pub empirical_prior: Vec<f64>,
+    /// Empirical signal frequencies, `signal_marginals[signal]`.
     pub signal_marginals: Vec<f64>,
+    /// Empirical posteriors `signal_posteriors[signal][state] = P(state | signal)`. A signal with no observations gets the empirical prior.
     pub signal_posteriors: Vec<Vec<f64>>,
+    /// Empirical mutual information between signal and state, in nats.
     pub mutual_information_nats: f64,
+    /// Entropy of the empirical prior, in nats.
     pub state_entropy_nats: f64,
+    /// Mutual information divided by state entropy, clamped to [0, 1]. Equals 1 when the state entropy is zero.
     pub informativeness_ratio: f64,
+    /// Total variation distance between the empirical prior and the reference prior, or 0 when no reference prior is given.
     pub prior_drift_tv: f64,
+    /// Receiver expected payoff when it best-responds to each signal posterior.
     pub receiver_realized_utility: f64,
+    /// Receiver expected payoff if it saw the exact state.
     pub receiver_full_info_utility: f64,
+    /// Receiver expected payoff of the best single action on the empirical prior.
     pub receiver_no_info_utility: f64,
+    /// Full-information payoff minus realized payoff, floored at 0.
     pub receiver_information_loss: f64,
+    /// Sender expected payoff given the receiver actions induced by the signals.
     pub sender_channel_utility: f64,
+    /// Sender expected payoff if the receiver saw the exact state.
     pub sender_full_info_utility: f64,
     /// `sender_channel_utility - sender_full_info_utility`: strictly `> 0` when selective coarsening
     /// inflates sender-preferred actions relative to full transparency!

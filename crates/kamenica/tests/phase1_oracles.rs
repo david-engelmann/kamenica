@@ -178,7 +178,7 @@ fn channel_probability_consistency_on_random_games() {
             .compile()
             .unwrap();
         for s in 0..n_states {
-            let col: f64 = (0..n_actions).map(|a| ch.transition[a][s]).sum();
+            let col: f64 = ch.transition.iter().map(|row| row[s]).sum();
             assert!(
                 (col - 1.0).abs() <= 1e-9,
                 "transition column {s} sums {col}"
