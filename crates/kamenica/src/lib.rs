@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! Rational inattention discrete-choice channel compression (Sims 2003; Matějka & McKay 2015;
-//! Blahut–Arimoto alternating minimization) and Kamenica & Gentzkow (2011) Bayesian persuasion
+//! Blahut-Arimoto alternating minimization) and Kamenica & Gentzkow (2011) Bayesian persuasion
 //! selective-disclosure auditing for multi-agent communication.
 //!
 //! # Quickstart
@@ -57,10 +57,20 @@ pub enum KamenicaError {
     EmptyKappaSweep,
     /// The iteration cap is zero or the tolerance is not finite and strictly inside (0, 1).
     #[error("invalid convergence parameters: max_iter={max_iter}, tol={tol}")]
-    InvalidSolverParams { max_iter: usize, tol: f64 },
+    InvalidSolverParams {
+        /// The rejected iteration cap.
+        max_iter: usize,
+        /// The rejected convergence tolerance.
+        tol: f64,
+    },
     /// The binary persuasion prior or receiver threshold lies outside the open interval (0, 1).
     #[error("invalid binary persuasion parameters: prior={prior}, threshold={threshold} (require (0, 1))")]
-    InvalidBinaryPersuasion { prior: f64, threshold: f64 },
+    InvalidBinaryPersuasion {
+        /// The prior probability of the favorable state, as passed.
+        prior: f64,
+        /// The receiver's approval threshold, as passed.
+        threshold: f64,
+    },
     /// The contingency table is empty, ragged, or has a zero total count.
     #[error(
         "contingency table must be non-empty [num_signals][num_states] with positive total count"
@@ -98,7 +108,7 @@ impl NeumaierSum {
     }
 }
 
-/// Optimal rational-inattention communication channel solved via Matějka–McKay / Blahut–Arimoto.
+/// Optimal rational-inattention communication channel solved via Matějka-McKay / Blahut-Arimoto.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct OptimalChannel {
     /// Conditional signal/recommendation probabilities `transition[action][state] = P*(a | theta)`.
@@ -127,7 +137,7 @@ pub struct OptimalChannel {
     /// `net_attentional_welfare`. The bound holds for every strictly
     /// positive marginal `q` and every feasible channel, so the gap
     /// is nonnegative for any compiled channel and vanishes exactly
-    /// at the Blahut–Arimoto fixed point; it certifies how far the
+    /// at the Blahut-Arimoto fixed point; it certifies how far the
     /// returned channel can be from optimal.
     #[serde(default)]
     pub duality_gap: f64,
@@ -141,7 +151,7 @@ pub struct OptimalChannel {
     pub converged: bool,
 }
 
-/// Sims (2003) / Matějka–McKay (2015) Rational Inattention Channel Compiler.
+/// Sims (2003) / Matějka-McKay (2015) Rational Inattention Channel Compiler.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct InattentionCompiler {
     prior: Vec<f64>,
@@ -202,7 +212,7 @@ impl InattentionCompiler {
     }
 
     /// Solve the globally optimal compressed communication channel via log-sum-exp stabilized
-    /// Blahut–Arimoto alternating minimization.
+    /// Blahut-Arimoto alternating minimization.
     #[allow(clippy::needless_range_loop)]
     pub fn compile(&self) -> Result<OptimalChannel, KamenicaError> {
         let n_actions = self.payoffs.len();
@@ -521,7 +531,7 @@ impl InattentionCompiler {
     }
 }
 
-/// One point on the rate–utility frontier: the optimal channel's
+/// One point on the rate-utility frontier: the optimal channel's
 /// summary statistics at a single attention price `kappa`, as
 /// returned by [`InattentionCompiler::frontier`].
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -546,7 +556,7 @@ pub struct FrontierPoint {
 }
 
 impl InattentionCompiler {
-    /// Sweep the rate–utility frontier over `kappas`, compiling the
+    /// Sweep the rate-utility frontier over `kappas`, compiling the
     /// optimal channel at each attention price and returning its
     /// summary statistics in the order the prices were given.
     ///
@@ -602,7 +612,7 @@ pub struct BinaryPersuasionEquilibrium {
     pub honest_approval_rate: f64,
     /// Approval rate under uninformative pooling (`1.0` if `prior >= threshold`, else `0.0`).
     pub uninformative_approval_rate: f64,
-    /// Rate at which bad states (`theta = 0`) get approved due to strategic coarsening!
+    /// Rate at which bad states (`theta = 0`) are approved because of strategic coarsening.
     pub false_approval_inflation: f64,
 }
 
@@ -652,7 +662,7 @@ pub fn solve_binary_persuasion(
 }
 
 /// Empirical audit report quantifying Blackwell informativeness, Bayes-plausibility drift,
-/// and strategic Kamenica–Gentzkow persuasion rent on a subagent summarizer channel.
+/// and strategic Kamenica-Gentzkow persuasion rent on a subagent summarizer channel.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct DisclosureAuditReport {
     /// Sum of all counts in the contingency table.
