@@ -46,9 +46,9 @@ kappa   bits    gross    net      gap        active
 40.00   0.025   4.289    3.595    1.33e-15   2
 ```
 
-![kamenica rational inattention money shot](./assets/money-shot.svg)
+![kamenica rate-utility frontier summary](./assets/money-shot.svg)
 
-![kamenica live terminal session](./assets/demo.svg)
+![kamenica benchmark, captured from a real run](./assets/demo.svg)
 
 ---
 
@@ -149,6 +149,7 @@ Each library implements one mechanism for one decision an autonomous agent syste
 ## Documentation
 
 - [docs/README.md](./docs/README.md) is the index.
+- [examples/README.md](./examples/README.md) lists every runnable Rust and Python example with its output.
 - [docs/channel-compiler.md](./docs/channel-compiler.md) covers the channel compiler, the frontier sweep, and the duality certificate.
 - [docs/persuasion.md](./docs/persuasion.md) covers the binary persuasion solver and the disclosure audit.
 - [docs/benchmark.md](./docs/benchmark.md) covers the Python setup and how to reproduce the benchmark.
