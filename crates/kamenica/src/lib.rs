@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![warn(missing_docs)]
 //! Rational inattention discrete-choice channel compression (Sims 2003; Matějka & McKay 2015;
 //! Blahut-Arimoto alternating minimization) and Kamenica & Gentzkow (2011) Bayesian persuasion
 //! selective-disclosure auditing for multi-agent communication.

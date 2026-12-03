@@ -1,3 +1,4 @@
+#![warn(missing_docs)]
 //! Python bindings for the `kamenica` crate, built with PyO3 and imported as the `kamenica` package.
 //!
 //! Each class here wraps the core type of the same name and forwards to it; see the `kamenica`
