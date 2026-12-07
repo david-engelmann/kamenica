@@ -1,5 +1,7 @@
 # kamenica documentation
 
+Plain-English overview and quickstart live in [../README.md](../README.md).
+
 | Page | Read it for |
 | :--- | :--- |
 | [channel-compiler.md](./channel-compiler.md) | Inputs, outputs, and guarantees of `InattentionCompiler`, the frontier sweep, and the duality certificate |

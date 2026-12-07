@@ -6,9 +6,9 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/kamenica"
-description = "Rational inattention Blahut-Arimoto compression and Bayesian persuasion selective-disclosure auditing"
+description = "Compress noisy agent telemetry into compact decision signals and audit selective framing bias"
 readme = "../../README.md"
-keywords = ["information-theory", "bayesian-persuasion", "rational-inattention", "blahut-arimoto", "economics"]
+keywords = ["ai-agents", "telemetry", "compression", "information-design", "persuasion"]
 categories = ["algorithms", "mathematics", "science"]
 
 [dependencies]

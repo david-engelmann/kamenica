@@ -1,6 +1,6 @@
 <div align="center">
 
-![kamenica, rational inattention and persuasion auditing](./assets/banner.jpg)
+![kamenica, compact telemetry signals and framing audits](./assets/banner.jpg)
 
 # kamenica
 
