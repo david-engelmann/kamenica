@@ -509,6 +509,11 @@ impl InattentionCompiler {
         if k_states == 0 || k_states > 10_000 {
             return Err(KamenicaError::CorruptedSnapshot("invalid state count"));
         }
+        if k_states.saturating_mul(8) > bytes.len().saturating_sub(cur) {
+            return Err(KamenicaError::CorruptedSnapshot(
+                "prior exceeds remaining bytes",
+            ));
+        }
         let mut prior = Vec::with_capacity(k_states);
         for _ in 0..k_states {
             prior.push(read_f64(bytes, &mut cur)?);
@@ -516,6 +521,11 @@ impl InattentionCompiler {
         let n_actions = read_u64(bytes, &mut cur)? as usize;
         if n_actions == 0 || n_actions > 10_000 {
             return Err(KamenicaError::CorruptedSnapshot("invalid action count"));
+        }
+        if n_actions.saturating_mul(k_states).saturating_mul(8) > bytes.len().saturating_sub(cur) {
+            return Err(KamenicaError::CorruptedSnapshot(
+                "payoff matrix exceeds remaining bytes",
+            ));
         }
         let mut payoffs = Vec::with_capacity(n_actions);
         for _ in 0..n_actions {

@@ -4,6 +4,9 @@ All notable changes to `kamenica` are documented in this file.
 
 ## [Unreleased]
 
+### Fixed
+- Bounded `InattentionCompiler::from_bytes` prior and payoff matrix pre-allocations by remaining wire bytes with a corrupt-header regression test.
+
 ### Changed
 - Upgraded `kamenica-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 

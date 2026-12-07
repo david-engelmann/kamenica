@@ -346,3 +346,16 @@ fn audit_disclosure_extremes() {
     assert!(kamenica::audit_disclosure(&[vec![0, 0]], &rp, &sp, None).is_err());
     assert!(kamenica::audit_disclosure(&counts, &rp, &sp, Some(&[0.5, 0.6])).is_err());
 }
+
+#[test]
+fn snapshot_rejects_inflated_state_count_header() {
+    let mut bad = Vec::from(*b"KM01");
+    bad.extend_from_slice(&1.0_f64.to_le_bytes()); // kappa
+    bad.extend_from_slice(&100_u64.to_le_bytes()); // max_iter
+    bad.extend_from_slice(&1e-6_f64.to_le_bytes()); // tol
+    bad.extend_from_slice(&10_000_u64.to_le_bytes()); // k_states
+    assert!(matches!(
+        InattentionCompiler::from_bytes(&bad),
+        Err(kamenica::KamenicaError::CorruptedSnapshot(_))
+    ));
+}
