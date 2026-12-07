@@ -1,42 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="kamenica rational inattention money shot">
-  <style>
-    .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  </style>
-  <rect width="960" height="440" rx="16" fill="#0B0F17" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="28" y="35" fill="#F8FAFC" class="sans" font-size="16" font-weight="700">kamenica: Rational Inattention &amp; Persuasion Auditing</text>
-  <rect x="730" y="16" width="202" height="26" rx="13" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1"/>
-  <text x="831" y="33" text-anchor="middle" fill="#7DD3FC" class="mono" font-size="11" font-weight="700">-43.1% BITS · +19.9 WELFARE</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 480" width="1120" height="480" role="img" aria-label="kamenica telemetry compression and persuasion audit">
+  <rect width="1120" height="480" rx="16" fill="#0B1120"/>
+  <text x="28" y="38" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="20" font-weight="700">kamenica: Cut Telemetry Bits by 43% While Raising Decision Value</text>
+  <text x="28" y="61" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13">300 state-compression tasks (kamenica latest.json) &amp; framing audit (scalepan Q12)</text>
+  <rect x="842" y="20" width="250" height="32" rx="16" fill="#0C4A6E" fill-opacity="0.55" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="967.0" y="40" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="700" letter-spacing="0.4">-43.1% BITS · +29% NET VALUE</text>
 
-  <!-- Left Card -->
-  <rect x="24" y="54" width="446" height="362" rx="12" fill="#111827" stroke="#1F2937"/>
-  <text x="44" y="80" fill="#E2E8F0" class="sans" font-size="12.5" font-weight="600">Sims / Blahut-Arimoto Rate-Utility Frontier U*(I)</text>
-  <line x1="68" y1="340" x2="438" y2="340" stroke="#334155" stroke-width="1.2"/>
-  <line x1="68" y1="105" x2="68" y2="340" stroke="#334155" stroke-width="1.2"/>
-  <polyline points="85.5,255.8 177.7,194.5 288.5,153.0 367.7,133.9 411.0,127.0 418.9,126.1 419.2,126.1 419.2,126.1" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round"/>
-  <text x="165" y="138" fill="#7DD3FC" class="mono" font-size="10.5" font-weight="700">Concave optimal channel frontier</text>
-  <text x="125" y="314" fill="#94A3B8" class="mono" font-size="10.5">Prunes dominated sub-actions to 0 mass</text>
-  <text x="252" y="396" text-anchor="middle" fill="#94A3B8" class="sans" font-size="11">Transmitted Mutual Information I(Θ; S) in Bits</text>
+  <rect x="28" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="50" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">Net Decision Value After Attention Cost (Higher Is Better)</text>
 
-  <!-- Right Card -->
-  <rect x="490" y="54" width="446" height="362" rx="12" fill="#111827" stroke="#1F2937"/>
-  <text x="510" y="80" fill="#E2E8F0" class="sans" font-size="12.5" font-weight="600">Net Attentional Welfare (300 12x16 Telemetry Channels)</text>
-  <line x1="530" y1="345" x2="910" y2="345" stroke="#334155" stroke-width="1.2"/>
+  <line x1="74" y1="360.0" x2="524" y2="360.0" stroke="#1E293B" stroke-width="1"/>
+  <text x="66" y="364.0" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">0</text>
+  <line x1="74" y1="280.0" x2="524" y2="280.0" stroke="#1E293B" stroke-width="1"/>
+  <text x="66" y="284.0" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">10</text>
+  <line x1="74" y1="200.0" x2="524" y2="200.0" stroke="#1E293B" stroke-width="1"/>
+  <text x="66" y="204.0" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11">20</text>
+  <line x1="74" y1="360" x2="524" y2="360" stroke="#334155" stroke-width="1.5"/>
+  <rect x="128.0" y="200.8" width="78" height="159.2" rx="6" fill="#38BDF8"/>
+  <text x="167.0" y="174.8" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">19.9</text>
+  <text x="167.0" y="191.8" text-anchor="middle" fill="#7DD3FC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">1.96 bits (-43%)</text>
+  <text x="167.0" y="382" text-anchor="middle" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">kamenica</text>
+  <rect x="260.0" y="236.5" width="78" height="123.5" rx="6" fill="#64748B"/>
+  <text x="299.0" y="210.5" text-anchor="middle" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">15.4</text>
+  <text x="299.0" y="227.5" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">3.44 bits (bloated)</text>
+  <text x="299.0" y="382" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Full Raw Telemetry</text>
+  <rect x="392.0" y="288.9" width="78" height="71.1" rx="6" fill="#EF4444"/>
+  <text x="431.0" y="262.9" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="15" font-weight="700">8.9</text>
+  <text x="431.0" y="279.9" text-anchor="middle" fill="#FCA5A5" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">1.56 bits (loses signal)</text>
+  <text x="431.0" y="382" text-anchor="middle" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Blind 3-Bin Rounding</text>
+  <text x="50" y="428" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">Drops state distinctions that do not change the best downstream action.</text>
+  <rect x="572" y="84" width="520" height="368" rx="12" fill="#111827" stroke="#1F2937" stroke-width="1.2"/>
+  <text x="594" y="114" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="15" font-weight="700">How Persuasion Auditing Checks Selective Framing (Prior 0.35)</text>
 
-  <rect x="560" y="175.5" width="72" height="169.5" rx="4" fill="#38BDF8"/>
-  <text x="596" y="153.5" text-anchor="middle" fill="#7DD3FC" class="mono" font-size="12" font-weight="700">+19.9</text>
-  <text x="596" y="167.5" text-anchor="middle" fill="#6EE7B7" class="mono" font-size="10">1.96 bits</text>
-  <text x="596" y="366" text-anchor="middle" fill="#F8FAFC" class="sans" font-size="12" font-weight="700">kamenica</text>
-
-  <rect x="686" y="253.6" width="72" height="91.4" rx="4" fill="#475569"/>
-  <text x="722" y="231.6" text-anchor="middle" fill="#CBD5E1" class="mono" font-size="12" font-weight="700">+8.9</text>
-  <text x="722" y="245.6" text-anchor="middle" fill="#94A3B8" class="mono" font-size="10">1.56 bits</text>
-  <text x="722" y="366" text-anchor="middle" fill="#CBD5E1" class="sans" font-size="12">Blind 3-Bin</text>
-
-  <rect x="812" y="207.2" width="72" height="137.8" rx="4" fill="#EF4444"/>
-  <text x="848" y="185.2" text-anchor="middle" fill="#FCA5A5" class="mono" font-size="12" font-weight="700">+15.4</text>
-  <text x="848" y="199.2" text-anchor="middle" fill="#FECACA" class="mono" font-size="10">3.44 bits</text>
-  <text x="848" y="366" text-anchor="middle" fill="#CBD5E1" class="sans" font-size="12">Raw Dump</text>
-
-  <text x="514" y="396" fill="#94A3B8" class="sans" font-size="11">+ audit_disclosure flags Bayes-plausible sycophantic framing</text>
+  <text x="594" y="159" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Honest Full Check</text>
+  <text x="594" y="175" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Approves iff true rate &gt;= 0.5</text>
+  <rect x="749" y="148" width="151" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
+  <rect x="749" y="148" width="52.8" height="24" rx="5" fill="#64748B"/>
+  <text x="811.9" y="164" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">35% approved</text>
+  <text x="594" y="227" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Trusting Receiver</text>
+  <text x="594" y="243" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Accepts borderline bundling</text>
+  <rect x="749" y="216" width="151" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
+  <rect x="749" y="216" width="105.7" height="24" rx="5" fill="#F59E0B"/>
+  <text x="864.7" y="232" fill="#F59E0B" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">70% approved</text>
+  <text x="594" y="295" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="600">Skeptical Receiver</text>
+  <text x="594" y="311" fill="#64748B" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="11">Demands +0.10 margin</text>
+  <rect x="749" y="284" width="151" height="24" rx="5" fill="#1E293B" fill-opacity="0.55"/>
+  <rect x="749" y="284" width="4.0" height="24" rx="5" fill="#10B981"/>
+  <text x="763.0" y="300" fill="#10B981" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13" font-weight="700">0% approved (blocks)</text>
+  <rect x="594" y="356" width="476" height="76" rx="8" fill="#082F49" fill-opacity="0.45" stroke="#38BDF8" stroke-width="1"/>
+  <text x="608" y="378" fill="#7DD3FC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="13" font-weight="700">Audit Takeaway (scalepan Q12)</text>
+  <text x="608" y="398" fill="#F8FAFC" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">Selective bundling doubles approval from 35% -&gt; 70% against naive rules,</text>
+  <text x="608" y="416" fill="#94A3B8" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="12">but a skeptical threshold drops persuasion gain back to 0%.</text>
 </svg>

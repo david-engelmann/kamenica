@@ -4,22 +4,49 @@
 
 # kamenica
 
-kamenica picks the cheapest signal an agent can send that still lets the receiver act well, by solving the rational inattention channel with Blahut-Arimoto, and it audits observed summaries for Bayesian persuasion.
+**Compress noisy environment state into compact messages tuned for the downstream decision, and audit whether another agent is framing results misleadingly.**
 
 [![CI](https://github.com/david-engelmann/kamenica/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/kamenica/actions/workflows/ci.yml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/kamenica-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/kamenica/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
+
+[**The Problem**](#the-problem) · [**Did It Work?**](#did-it-actually-work) · [**Quickstart**](#30-second-quickstart) · [**Docs**](#install--docs)
 
 </div>
 
 ---
 
-## 30-second run
+## The Problem
 
-From a clone, with a Rust toolchain installed:
+Dumping full telemetry swamps an agent's attention budget. Blindly rounding numbers into fixed bins (`low / med / high`) throws away crucial edge distinctions (`net value 8.9` vs `15.4` raw). And when subagents summarize evidence for a gatekeeper, selective bundling can sneak bad actions past naive thresholds.
 
-```bash
-cargo run -p kamenica --example quickstart
+`kamenica` solves both sides: `InattentionCompiler` compresses states by keeping only distinctions that actually change downstream choices, while `audit_disclosure` measures whether a summary inflates approval rates via selective framing.
+
+## Did It Actually Work?
+
+**Yes on telemetry compression (-43.1% bits at +29% net value); persuasion gain depends strictly on whether the gatekeeper is trusting or skeptical.**
+
+![kamenica telemetry compression and persuasion audit](./assets/money-shot.svg)
+
+| Signal Policy (300 12-state x 16-action tasks) | Signal Size | Bit Savings | Mean Net Value |
+| :--- | :--- | :--- | :--- |
+| **`kamenica` (action-aware)** | **1.96 bits** *(4.15 signals)* | **-43.1%** | **19.90** |
+| Raw Full-State Telemetry | 3.44 bits | 0.0% | 15.44 |
+| Blind 3-Bin Rounding | 1.56 bits | -54.7% | 8.88 |
+
+**When it helps vs. when it does not (`scalepan` Q12):**
+- **Compression wins reliably:** Prunes dominated/irrelevant distinctions cleanly down to machine precision (`duality gap ~ 5e-16`), raising net value above both raw dumps and blind binning whenever reading telemetry has a cost.
+- **Framing audit insight (`scalepan` Q12):** At prior `0.35` (threshold `0.50`), selective bundling lifts approval from `0.35` to `0.70` if a gatekeeper approves right at threshold (`trusting`), but drops straight to `0.00` if the gatekeeper demands a `+0.10` safety margin (`skeptical`).
+
+## 30-Second Quickstart
+
+**Rust:**
+
+```sh
+git clone https://github.com/david-engelmann/kamenica
+cd kamenica
+cargo run -q -p kamenica --example quickstart
 ```
 
 Output:
@@ -30,133 +57,66 @@ Kamenica-Gentzkow approval rate: 0.60 (vs honest 0.30)
 Sender persuasion gain: +0.30 | Receiver info loss: 2.97
 ```
 
-The first line compiles the optimal channel for a three-state, four-action problem at an attention price of 2.5 per nat. One of the four actions drops out, and the channel carries 1.050 bits. The second line solves binary persuasion with prior 0.30 and approval threshold 0.50, so selective disclosure doubles the approval rate. The third line audits an observed summarizer table and reports how much the sender gained over full disclosure and how much the receiver lost.
+**Python:**
 
-To sweep the attention price and print the duality gap that certifies each channel:
+```python
+import kamenica
 
-```bash
-cargo run -p kamenica --example frontier
+prior = [0.50, 0.30, 0.20]
+payoffs = [[20.0, -10.0, -50.0], [5.0, 15.0, -8.0], [0.0, 2.0, 12.0]]
+channel = kamenica.InattentionCompiler(prior, payoffs, info_cost_per_nat=0.25).compile()
+print(channel.active_actions, round(channel.mutual_information_nats, 3))
+
+persuasion = kamenica.solve_binary_persuasion(prior=0.30, receiver_threshold=0.50)
+print(persuasion.persuaded_approval_rate)  # 0.60 vs 0.30 honest
 ```
 
-```text
-kappa   bits    gross    net      gap        active
-0.25    1.157   10.600   10.400   0.00e0     3
-1.00    1.155   10.599   9.798    0.00e0     3
-2.50    1.050   10.455   8.635    0.00e0     3
-10.00   0.319   7.729    5.520    0.00e0     3
-40.00   0.025   4.289    3.595    1.33e-15   2
+<details>
+<summary>Terminal session recording</summary>
+
+![kamenica live terminal session](./assets/demo.svg)
+
+</details>
+
+## Install & Docs
+
+**Rust** (`crates/kamenica`):
+
+```toml
+[dependencies]
+kamenica = { git = "https://github.com/david-engelmann/kamenica" }
 ```
 
-![kamenica rate-utility frontier summary](./assets/money-shot.svg)
+**Python 3.9+** (`crates/kamenica-py`):
 
-![kamenica benchmark, captured from a real run](./assets/demo.svg)
-
----
-
-## Scope
-
-| Surface | What it does | Entry point |
-| :--- | :--- | :--- |
-| Channel compiler | Solves the Sims and Matejka-McKay rational inattention channel for a prior, a payoff matrix, and a price per nat of information | `InattentionCompiler::compile` |
-| Frontier sweep | Compiles the optimal channel at each of several attention prices and returns summary points | `InattentionCompiler::frontier` |
-| Duality certificate | Bounds how far a returned channel can be from optimal, zero at the fixed point | `OptimalChannel::duality_gap` |
-| Persuasion solver | Closed-form Kamenica-Gentzkow optimum for a binary state and an approval threshold | `solve_binary_persuasion` |
-| Disclosure audit | Measures informativeness, prior drift, receiver loss, and sender gain from an observed signal by state count table | `audit_disclosure` |
-| Snapshots | Binary save and load of a compiler configuration | `to_bytes`, `from_bytes` |
-| Python bindings | The same API as a PyO3 extension module | `crates/kamenica-py` |
-
-| Out of scope | Notes |
-| :--- | :--- |
-| Continuous states or actions | Inputs are finite prior vectors and payoff matrices |
-| Learning payoffs or priors | Callers supply them, the library does not estimate them |
-| Persuasion with more than two states | `solve_binary_persuasion` is binary only, `audit_disclosure` handles any finite table |
-| Network, async, or unsafe code | The core crate depends on `serde` and `thiserror` only and forbids `unsafe` |
-
----
-
-## Installation
-
-The `kamenica` crate and Python package are not published to crates.io or PyPI yet; install from GitHub.
-
-### Rust (from git, zero Python dependencies)
-
-```bash
-cargo add kamenica --git https://github.com/david-engelmann/kamenica
-```
-
-### Python (build from a clone)
-
-```bash
+```sh
 python3 -m venv .venv
 ./.venv/bin/pip install maturin
 ./.venv/bin/maturin develop --release --manifest-path crates/kamenica-py/Cargo.toml
 ```
 
----
-
-## Benchmark
-
-300 telemetry channels with 12 states and 16 actions. Reproduce with `./.venv/bin/python benchmarks/bench_persuasion_audit.py` after the Python setup in [docs/benchmark.md](./docs/benchmark.md).
-
-```text
-kamenica Rational-Inattention Channel Benchmark (300 workloads, 12 states x 16 actions)
-Runtime: 169.41 ms | Avg active vocabulary: 4.15 / 16 signals
-Wall time: 614.08 ms (incl. baselines & data generation)
-------------------------------------------------------------------------------------
-Channel Policy                Avg Info (bits)   Bit Reduction    Mean Net Welfare
-------------------------------------------------------------------------------------
-kamenica (Blahut-Arimoto)               1.957           43.1%              19.903
-Blind 3-Bin Coarsening                  1.558           54.7%               8.883
-Raw Full-State Telemetry                3.440            0.0%              15.440
-------------------------------------------------------------------------------------
-Mean duality gap over 300 channels: 5.447e-16
-Rate-utility frontier (workload 0):
-   kappa  Info (bits)  Gross Utility   Net Welfare   Duality Gap
-    0.25       2.1920        26.2045       25.8246     0.000e+00
-    0.50       2.0962        26.1797       25.4532     0.000e+00
-    1.00       1.9914        26.1312       24.7508     0.000e+00
-    2.00       1.9914        26.1312       23.3705     0.000e+00
-    4.50       1.9883        26.1225       19.9206     0.000e+00
-    9.00       1.8254        25.2789       13.8917     0.000e+00
-   18.00       1.0378        17.9159        4.9670     1.776e-15
-```
-
-<!-- bench-provenance:start -->
-> **Library time:** median **169.41 ms** (IQR 167.66 to 190.48 ms) over 5 runs · wall time 728.63 ms · AMD EPYC 9D25 (shared VM) · rustc 1.91.1 · Python 3.12.3 · outcome lines verified identical across all runs · [raw results](./benchmarks/results/latest.json)
-<!-- bench-provenance:end -->
-
----
+**Documentation:**
+- [Channel compiler](./docs/channel-compiler.md): How action-aware telemetry compression works
+- [Persuasion & framing audits](./docs/persuasion.md): Auditing selective disclosure against trusting vs skeptical judges
+- [Benchmark notes](./docs/benchmark.md): 300-workload rate-utility curve details
+- [Benchmark JSON](./benchmarks/results/latest.json): Measured compression and persuasion numbers
 
 ## The Agent Economics Suite
 
-Each library implements one mechanism for one decision an autonomous agent system makes repeatedly.
-
-| Library | Mechanism |
+| Library | What it does |
 | :--- | :--- |
-| [`chow`](https://github.com/david-engelmann/chow) | Costly state verification, Bellman cascades, and spot-audit scheduling |
-| [`wald`](https://github.com/david-engelmann/wald) | Anytime-valid betting e-processes, confidence sequences, and drift detectors |
-| [`brierbook`](https://github.com/david-engelmann/brierbook) | Correlation-discounted judge markets, calibration reports, and Bayesian Truth Serum |
-| [`kantor`](https://github.com/david-engelmann/kantor) | Shadow-priced, dependency-closed context compilation and submodular overlap discounting |
-| [`deror`](https://github.com/david-engelmann/deror) | Non-monetary karma clearinghouse, matching, advance locks, and deadlock netting |
-| [`pigou`](https://github.com/david-engelmann/pigou) | Multi-resource congestion tolls, per-tenant budget caps, and queue admission pricing |
-| [`weitzman`](https://github.com/david-engelmann/weitzman) | Pandora's Box reservation prices, conjugate prior updates, and sequential search |
-| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Counterfactual DAG Shapley credit attribution, Owen sampling, and step pruning |
-| [`vickrey`](https://github.com/david-engelmann/vickrey) | Second-score procurement auctions, optimal reserve scores, VCG, and escrows |
-| **`kamenica`** *(this repo)* | Rational-inattention channel frontier compression and persuasion auditing |
-| [`walras`](https://github.com/david-engelmann/walras) | Fisher, CES, and Arrow-Debreu general equilibrium clearing with KKT certificates |
-| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmarks comparing each mechanism against strong baselines |
-
----
-## Documentation
-
-- [docs/README.md](./docs/README.md) is the index.
-- [examples/README.md](./examples/README.md) lists every runnable Rust and Python example with its output.
-- [docs/channel-compiler.md](./docs/channel-compiler.md) covers the channel compiler, the frontier sweep, and the duality certificate.
-- [docs/persuasion.md](./docs/persuasion.md) covers the binary persuasion solver and the disclosure audit.
-- [docs/benchmark.md](./docs/benchmark.md) covers the Python setup and how to reproduce the benchmark.
-- [CHANGELOG.md](./CHANGELOG.md), [CONTRIBUTING.md](./CONTRIBUTING.md), and [SECURITY.md](./SECURITY.md).
-
----
+| [`chow`](https://github.com/david-engelmann/chow) | Route each agent action to the cheapest check that pays for itself |
+| [`wald`](https://github.com/david-engelmann/wald) | Stop eval runs early without inflating false alarms |
+| [`brierbook`](https://github.com/david-engelmann/brierbook) | Combine multiple AI judges while down-weighting correlated clones |
+| [`kantor`](https://github.com/david-engelmann/kantor) | Pack the highest-value context into a token budget while cutting duplicates and broken deps |
+| [`deror`](https://github.com/david-engelmann/deror) | Share scarce locks across agents without starvation or circular deadlocks |
+| [`pigou`](https://github.com/david-engelmann/pigou) | Prioritize high-value agent requests during traffic spikes to stop 429 retry storms |
+| [`weitzman`](https://github.com/david-engelmann/weitzman) | Order expensive model/tool calls and stop once you have a good-enough answer |
+| [`harsanyi`](https://github.com/david-engelmann/harsanyi) | Measure which workflow steps actually earn their cost and prune deadweight |
+| [`vickrey`](https://github.com/david-engelmann/vickrey) | Pick subagent contractors using second-score auctions and anti-shirking escrows |
+| **`kamenica`** *(this repo)* | Compress noisy telemetry into compact signals and audit framing bias |
+| [`walras`](https://github.com/david-engelmann/walras) | Balance shared GPU, context, and reviewer budgets across competing agent teams |
+| [`scalepan`](https://github.com/david-engelmann/scalepan) | Pre-registered benchmark suite showing where each library beats simple baselines and where it does not |
 
 ## License
 
