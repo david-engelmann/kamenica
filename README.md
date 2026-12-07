@@ -6,6 +6,7 @@
 
 kamenica picks the cheapest signal an agent can send that still lets the receiver act well, by solving the rational inattention channel with Blahut-Arimoto, and it audits observed summaries for Bayesian persuasion.
 
+[![CI](https://github.com/david-engelmann/kamenica/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/kamenica/actions/workflows/ci.yml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/kamenica/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
 

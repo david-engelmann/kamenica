@@ -12,6 +12,8 @@ from ._kamenica import (
     solve_binary_persuasion,
 )
 
+__version__ = "0.4.0"
+
 __all__ = [
     "BinaryPersuasionEquilibrium",
     "DisclosureAuditReport",

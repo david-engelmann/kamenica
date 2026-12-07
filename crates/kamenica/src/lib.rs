@@ -503,9 +503,11 @@ impl InattentionCompiler {
         }
         cur += 4;
         let kappa = read_f64(bytes, &mut cur)?;
-        let max_iter = read_u64(bytes, &mut cur)? as usize;
+        let max_iter = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| KamenicaError::CorruptedSnapshot("max_iter overflow"))?;
         let tol = read_f64(bytes, &mut cur)?;
-        let k_states = read_u64(bytes, &mut cur)? as usize;
+        let k_states = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| KamenicaError::CorruptedSnapshot("state count overflow"))?;
         if k_states == 0 || k_states > 10_000 {
             return Err(KamenicaError::CorruptedSnapshot("invalid state count"));
         }
@@ -518,7 +520,8 @@ impl InattentionCompiler {
         for _ in 0..k_states {
             prior.push(read_f64(bytes, &mut cur)?);
         }
-        let n_actions = read_u64(bytes, &mut cur)? as usize;
+        let n_actions = usize::try_from(read_u64(bytes, &mut cur)?)
+            .map_err(|_| KamenicaError::CorruptedSnapshot("action count overflow"))?;
         if n_actions == 0 || n_actions > 10_000 {
             return Err(KamenicaError::CorruptedSnapshot("invalid action count"));
         }

@@ -13,6 +13,8 @@ __all__ = [
     "solve_binary_persuasion",
 ]
 
+__version__: str
+
 @final
 class OptimalChannel:
     @property

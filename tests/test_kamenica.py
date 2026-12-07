@@ -240,3 +240,8 @@ def test_frontier_validation() -> None:
         kamenica.frontier(prior, payoffs, [1.0, -2.0])
     with pytest.raises(ValueError):
         kamenica.frontier(prior, payoffs, [float("nan")])
+
+def test_version() -> None:
+    import kamenica
+    assert isinstance(kamenica.__version__, str)
+    assert kamenica.__version__ == "0.4.0"

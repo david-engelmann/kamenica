@@ -8,6 +8,7 @@ All notable changes to `kamenica` are documented in this file.
 - Bounded `InattentionCompiler::from_bytes` prior and payoff matrix pre-allocations by remaining wire bytes with a corrupt-header regression test.
 
 ### Changed
+- Launch-readiness packaging & polish: `crates/kamenica/LICENSE` for clean `.crate` archives, Python package `__version__`, live CI badge in `README.md`, automated GitHub Release artifact upload in `release.yml`, `wasm32`-safe `usize::try_from` length decoding in `from_bytes`.
 - Upgraded `kamenica-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 
 
