@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for kamenica: compress agent telemetry and catch misleading summaries"
+description = "Python bindings for kamenica: compress agent telemetry and audit misleading summaries using rational inattention and Bayesian persuasion"
 publish = false
 
 [lib]
