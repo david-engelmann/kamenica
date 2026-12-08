@@ -7,6 +7,8 @@
 **Compress agent telemetry and audit misleading summaries using rational inattention and Bayesian persuasion**
 
 [![CI](https://github.com/david-engelmann/kamenica/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/kamenica/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/kamenica?style=flat-square&color=F59E0B)](https://crates.io/crates/kamenica)
+[![docs.rs](https://img.shields.io/docsrs/kamenica?style=flat-square)](https://docs.rs/kamenica)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/kamenica-py/pyproject.toml)
 [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/kamenica/src/lib.rs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
@@ -82,12 +84,20 @@ print(persuasion.persuaded_approval_rate)  # 0.60 vs 0.30 honest
 
 **Rust** (`crates/kamenica`):
 
+```sh
+cargo add kamenica
+```
+
+Or in `Cargo.toml`:
+
 ```toml
 [dependencies]
-kamenica = { git = "https://github.com/david-engelmann/kamenica" }
+kamenica = "0.4"
 ```
 
 **Python 3.9+** (`crates/kamenica-py`):
+
+Prebuilt wheels for Linux (`x86_64`, `aarch64`), macOS (`x86_64`, `aarch64`), and Windows (`x64`) are attached to [GitHub Releases](https://github.com/david-engelmann/kamenica/releases/latest). Or build from source:
 
 ```sh
 python3 -m venv .venv
