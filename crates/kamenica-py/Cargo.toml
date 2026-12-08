@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
-description = "Python bindings for kamenica: compress noisy agent telemetry into compact decision signals and audit selective framing bias"
+description = "Python bindings for kamenica: compress agent telemetry and catch misleading summaries"
 publish = false
 
 [lib]

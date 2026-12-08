@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "kamenica"
 version = "0.4.0"
-description = "Compress noisy agent telemetry into compact decision signals and audit selective framing bias"
+description = "Compress agent telemetry and catch misleading summaries"
 readme = "../../README.md"
 requires-python = ">=3.9"
 license = { file = "../../LICENSE" }
