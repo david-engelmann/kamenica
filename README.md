@@ -1,6 +1,6 @@
 <div align="center">
 
-![kamenica, compact telemetry signals and framing audits](./assets/banner.jpg)
+![kamenica, compact telemetry signals and framing audits](https://raw.githubusercontent.com/david-engelmann/kamenica/main/assets/banner.jpg)
 
 # kamenica
 
@@ -10,9 +10,9 @@
 [![crates.io](https://img.shields.io/crates/v/kamenica?style=flat-square&color=F59E0B)](https://crates.io/crates/kamenica)
 [![docs.rs](https://img.shields.io/docsrs/kamenica?style=flat-square)](https://docs.rs/kamenica)
 [![PyPI](https://img.shields.io/pypi/v/kamenica?style=flat-square&color=3776AB)](https://pypi.org/project/kamenica/)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](./crates/kamenica-py/pyproject.toml)
-[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](./crates/kamenica/src/lib.rs)
-[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](./LICENSE)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B%20(abi3)-3776AB?style=flat-square&logo=python&logoColor=white)](https://github.com/david-engelmann/kamenica/blob/main/crates/kamenica-py/pyproject.toml)
+[![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-10B981?style=flat-square&logo=rust)](https://github.com/david-engelmann/kamenica/blob/main/crates/kamenica/src/lib.rs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square)](https://github.com/david-engelmann/kamenica/blob/main/LICENSE)
 
 [**The Problem**](#the-problem) · [**Did It Work?**](#did-it-actually-work) · [**Quickstart**](#30-second-quickstart) · [**Docs**](#install--docs)
 
@@ -30,7 +30,7 @@ Dumping full telemetry swamps an agent's attention budget. Blindly rounding numb
 
 **Yes on telemetry compression (-43.1% bits at +29% net value); persuasion gain depends strictly on whether the gatekeeper is trusting or skeptical.**
 
-![kamenica telemetry compression and persuasion audit](./assets/money-shot.svg)
+![kamenica telemetry compression and persuasion audit](https://raw.githubusercontent.com/david-engelmann/kamenica/main/assets/money-shot.svg)
 
 | Signal Policy (300 12-state x 16-action tasks) | Signal Size | Bit Savings | Mean Net Value |
 | :--- | :--- | :--- | :--- |
@@ -77,7 +77,7 @@ print(persuasion.persuaded_approval_rate)  # 0.60 vs 0.30 honest
 <details>
 <summary>Terminal session recording</summary>
 
-![kamenica live terminal session](./assets/demo.svg)
+![kamenica live terminal session](https://raw.githubusercontent.com/david-engelmann/kamenica/main/assets/demo.svg)
 
 </details>
 
@@ -111,10 +111,10 @@ python3 -m venv .venv
 ```
 
 **Documentation:**
-- [Channel compiler](./docs/channel-compiler.md): How action-aware telemetry compression works
-- [Persuasion & framing audits](./docs/persuasion.md): Auditing selective disclosure against trusting vs skeptical judges
-- [Benchmark notes](./docs/benchmark.md): 300-workload rate-utility curve details
-- [Benchmark JSON](./benchmarks/results/latest.json): Measured compression and persuasion numbers
+- [Channel compiler](https://github.com/david-engelmann/kamenica/blob/main/docs/channel-compiler.md): How action-aware telemetry compression works
+- [Persuasion & framing audits](https://github.com/david-engelmann/kamenica/blob/main/docs/persuasion.md): Auditing selective disclosure against trusting vs skeptical judges
+- [Benchmark notes](https://github.com/david-engelmann/kamenica/blob/main/docs/benchmark.md): 300-workload rate-utility curve details
+- [Benchmark JSON](https://github.com/david-engelmann/kamenica/blob/main/benchmarks/results/latest.json): Measured compression and persuasion numbers
 
 ## The Agent Economics Suite
 
@@ -135,4 +135,4 @@ python3 -m venv .venv
 
 ## License
 
-MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](./LICENSE).
+MIT. Copyright (c) 2026 David Engelmann. See [LICENSE](https://github.com/david-engelmann/kamenica/blob/main/LICENSE).

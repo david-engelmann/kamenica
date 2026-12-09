@@ -12,6 +12,14 @@ All notable changes to `kamenica` are documented in this file.
 - Upgraded `kamenica-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 
 
+## [0.4.1] - 2026-12-08
+
+### Fixed
+- Switched relative `README.md` asset and documentation links to canonical GitHub URLs so images and links render on `crates.io` and PyPI.
+
+### Changed
+- Added `homepage` metadata to `crates/kamenica/Cargo.toml` and updated `Cargo.lock` (`serde` / `serde_core` `1.0.230`).
+
 ## [0.4.0] - 2026-11-30
 
 ### Added
