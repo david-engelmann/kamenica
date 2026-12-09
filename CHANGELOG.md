@@ -12,6 +12,11 @@ All notable changes to `kamenica` are documented in this file.
 - Upgraded `kamenica-py` Python bindings from `pyo3 0.24` to `pyo3 0.30.1` (`abi3-py39`), added `docs/` API reference and index, and refreshed `assets/demo.svg` via `docs/demo/capture.py`.
 
 
+## [0.4.2] - 2026-12-09
+
+### Documentation
+- Added one-line `pip install kamenica` and `cargo add kamenica` install commands to the top of the `README.md` quickstart, `docs/README.md`, and `docs.rs` crate docs.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed

@@ -4,6 +4,14 @@
 //! Blahut-Arimoto alternating minimization) and Kamenica & Gentzkow (2011) Bayesian persuasion
 //! selective-disclosure auditing for multi-agent communication.
 //!
+//! # Install
+//!
+//! ```sh
+//! cargo add kamenica
+//! ```
+//!
+//! Python bindings are available via `pip install kamenica` (`import kamenica`).
+//!
 //! # Quickstart
 //!
 //! ```rust

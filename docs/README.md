@@ -2,6 +2,13 @@
 
 Plain-English overview and quickstart live in [../README.md](../README.md).
 
+## Install
+
+```sh
+pip install kamenica   # Python 3.9+ (prebuilt wheels)
+cargo add kamenica   # Rust
+```
+
 | Page | Read it for |
 | :--- | :--- |
 | [channel-compiler.md](./channel-compiler.md) | Inputs, outputs, and guarantees of `InattentionCompiler`, the frontier sweep, and the duality certificate |

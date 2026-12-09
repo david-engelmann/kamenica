@@ -44,6 +44,11 @@ Dumping full telemetry swamps an agent's attention budget. Blindly rounding numb
 
 ## 30-Second Quickstart
 
+```sh
+pip install kamenica   # Python 3.9+ (prebuilt wheels)
+cargo add kamenica   # Rust
+```
+
 **Rust:**
 
 ```sh
