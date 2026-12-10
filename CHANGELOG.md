@@ -2,6 +2,12 @@
 
 All notable changes to `kamenica` are documented in this file.
 
+## [0.4.3] - 2026-12-10
+
+### Changed
+- Updated `README.md` (`Did It Actually Work`) and `assets/money-shot.svg` with strong-baseline `scalepan` v0.5 margins, multi-seed spreads, and honest verdicts.
+- Removed the redundant `package.homepage` key from `crates/kamenica/Cargo.toml` to eliminate the Cargo manifest warning.
+
 ## [Unreleased]
 
 ### Fixed
@@ -29,12 +35,12 @@ All notable changes to `kamenica` are documented in this file.
 
 ### Added
 - Phase 2 upgrade (brief §5): `InattentionCompiler::frontier`
-  rate–utility sweep API (Python `kamenica.frontier` returning
+  rate-utility sweep API (Python `kamenica.frontier` returning
   `FrontierPoint` summaries) and a `duality_gap` certificate field
-  on `OptimalChannel` — the variational upper bound
+  on `OptimalChannel` - the variational upper bound
   `kappa * E_s[log sum_a q(a) exp(U(a, s) / kappa)]` at the
   channel's own marginals minus its net welfare, nonnegative for
-  every feasible channel and zero at the Blahut–Arimoto fixed
+  every feasible channel and zero at the Blahut-Arimoto fixed
   point. Oracles in `crates/kamenica/tests/phase2_frontier.rs`:
   the bound is recomputed independently and shown to dominate
   2,000 random feasible channels across 200 random problems,
@@ -44,10 +50,10 @@ All notable changes to `kamenica` are documented in this file.
   reports the mean duality gap (5.4e-16) and a seven-point
   frontier sweep. Test counts: **15 Rust** (2 unit + 13
   integration), **14 Python**.
-- Phase 1 correctness hardening (brief §5, gates G1–G4): binary
-  persuasion solver vs the Kamenica–Gentzkow concave-envelope closed
+- Phase 1 correctness hardening (brief §5, gates G1-G4): binary
+  persuasion solver vs the Kamenica-Gentzkow concave-envelope closed
   form on 1,000 random instances (Bayes plausibility and threshold
-  posterior verified), Blahut–Arimoto compiler vs a brute-force grid
+  posterior verified), Blahut-Arimoto compiler vs a brute-force grid
   search over the 2x2 channel simplex, objective non-decreasing in the
   iteration cap, probability-consistency identities on 200 random
   games, and a 10,000-mutation `from_bytes` fuzz that must never
@@ -62,6 +68,6 @@ All notable changes to `kamenica` are documented in this file.
 ## [0.1.0] - 2026-11-27
 
 ### Added
-- Sims (2003) / Matějka & McKay (2015) Rational Inattention discrete-choice channel compiler (`InattentionCompiler`, `OptimalChannel`) solved via log-sum-exp stabilized Blahut–Arimoto alternating minimization with `pickle` binary snapshots.
+- Sims (2003) / Matějka & McKay (2015) Rational Inattention discrete-choice channel compiler (`InattentionCompiler`, `OptimalChannel`) solved via log-sum-exp stabilized Blahut-Arimoto alternating minimization with `pickle` binary snapshots.
 - Exact Kamenica & Gentzkow (2011) binary Bayesian persuasion concavification solver (`solve_binary_persuasion -> BinaryPersuasionEquilibrium`).
 - Empirical subagent selective-disclosure and sycophantic-framing auditor (`audit_disclosure -> DisclosureAuditReport`).
