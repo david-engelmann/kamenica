@@ -6,7 +6,6 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 documentation = "https://docs.rs/kamenica"
-homepage = "https://github.com/david-engelmann/kamenica"
 description = "Compress agent telemetry and audit misleading summaries using rational inattention and Bayesian persuasion"
 readme = "../../README.md"
 keywords = ["ai-agents", "telemetry", "compression", "information-design", "persuasion"]
