@@ -244,4 +244,4 @@ def test_frontier_validation() -> None:
 def test_version() -> None:
     import kamenica
     assert isinstance(kamenica.__version__, str)
-    assert kamenica.__version__ == "0.4.2"
+    assert kamenica.__version__ == "0.4.3"
