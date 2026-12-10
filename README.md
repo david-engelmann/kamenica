@@ -28,19 +28,23 @@ Dumping full telemetry swamps an agent's attention budget. Blindly rounding numb
 
 ## Did It Actually Work?
 
-**Yes on telemetry compression (-43.1% bits at +29% net value); persuasion gain depends strictly on whether the gatekeeper is trusting or skeptical.**
+**Verdict: Marginal technical Win / practical tie against regime-aligned fixed 4-bucket telemetry (`19.9032` vs `19.9014`, `+0.0018` = `+0.009%`, `+++++`); clears raw full dumps by `+4.46` (`15.4428`); Persuasion fails (`0.000`) against skeptical gatekeepers.**
 
-![kamenica telemetry compression and persuasion audit](https://raw.githubusercontent.com/david-engelmann/kamenica/main/assets/money-shot.svg)
+![kamenica vs fixed-bucket telemetry and skeptical receiver](https://raw.githubusercontent.com/david-engelmann/kamenica/main/assets/money-shot.svg)
 
-| Signal Policy (300 12-state x 16-action tasks) | Signal Size | Bit Savings | Mean Net Value |
+In the pre-registered [`scalepan` v0.5 audit](https://github.com/david-engelmann/scalepan/blob/main/docs/results.md) (5 seeds x 300 12-state x 16-action telemetry workloads at `kappa = 4.5` + `Q12` persuasion framing):
+
+| Telemetry / Persuasion Policy | Value / Approval | Margin vs Baseline (5 Seeds) | Verdict |
 | :--- | :--- | :--- | :--- |
-| **`kamenica` (action-aware)** | **1.96 bits** *(4.15 signals)* | **-43.1%** | **19.90** |
-| Raw Full-State Telemetry | 3.44 bits | 0.0% | 15.44 |
-| Blind 3-Bin Rounding | 1.56 bits | -54.7% | 8.88 |
+| **Aligned Fixed 4-Bucket Telemetry** *(strongest simple)* | 19.9014 net welfare | baseline | Practical tie |
+| **`kamenica` (Blahut-Arimoto channel)** | **19.9032** net welfare | **`+0.0018`** (`+0.0015` to `+0.0019`, `+++++`) | **Win** (`+0.009%`) |
+| Raw Full-State Telemetry Dump | 15.4428 net welfare | **`+4.4603`** vs raw | Strong win vs raw |
+| Persuasion (`prior=0.35`, **trusting** receiver `>= 0.5`) | 0.700 approval (vs 0.350 honest) | `+0.350` | Wins only if naive/trusting |
+| Persuasion (`prior=0.35`, **skeptical** receiver `>= 0.6`) | **0.000** approval (vs 0.000/0.350 honest) | **`0.000`** | **Fails / Loss** if skeptical |
 
-**When it helps vs. when it does not (`scalepan` Q12):**
-- **Compression wins reliably:** Prunes dominated/irrelevant distinctions cleanly down to machine precision (`duality gap ~ 5e-16`), raising net value above both raw dumps and blind binning whenever reading telemetry has a cost.
-- **Framing audit insight (`scalepan` Q12):** At prior `0.35` (threshold `0.50`), selective bundling lifts approval from `0.35` to `0.70` if a gatekeeper approves right at threshold (`trusting`), but drops straight to `0.00` if the gatekeeper demands a `+0.10` safety margin (`skeptical`).
+**Assumptions & honest takeaways:**
+- **Compression gain vanishes if states already bucket cleanly:** When a simple fixed 4-bucket discretization aligns with underlying action regimes, `kamenica` adds only `+0.0018` (`0.009%`) over fixed binning; its real `+4.46` lift is against transmitting uncompressed raw states at high `kappa`.
+- **Persuasion fragility (`Q12`):** Bayesian persuasion increases approval (`0.70` vs `0.35`) *only* when the receiver approves at exact indifference (`0.50`). Any receiver requiring a `+0.10` safety margin rejects `100%` of recommendations (`0.000`).
 
 ## 30-Second Quickstart
 
