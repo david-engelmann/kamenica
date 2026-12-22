@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 repository.workspace = true
+homepage.workspace = true
 documentation = "https://docs.rs/kamenica"
 description = "Compress agent telemetry and audit misleading summaries using rational inattention and Bayesian persuasion"
 readme = "../../README.md"
